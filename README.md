@@ -46,6 +46,25 @@ Preisänderung ist eine Version mit Stichtag.
 
 Die Attribute enthalten jeweils die Zerlegung nach Bestandteilen.
 
+## Dashboard
+
+Die Integration bringt einen eigenen Eintrag **GridInsight** in der
+Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
+
+* **Übersicht** – aktueller Preis und Kosten pro Stunde, Kosten heute/Monat/Jahr,
+  Zusammensetzung des Preises (Energie, Netz, Abgaben, USt), Fixkosten,
+  Einspeise-Staffel mit Jahresmenge und Preisverlauf heute/morgen.
+* **Monate** – Kosten je Monat nach Gruppen und Einspeisevergütung, aus der
+  Langzeitstatistik mit den hinterlegten Tarifen nachgerechnet, plus Tabelle.
+  Monate ohne hinterlegten Liefertarif sind mit `*` markiert (nur Netz und
+  Abgaben).
+* **Tarife** – Vertragsverlauf mit Stichtagen, Vergleich aller vkw-Tarife mit
+  dem eigenen Verbrauch (fehlende Börsenmonate werden hochgerechnet und
+  gekennzeichnet) und die heutigen Preise je Tarifmodell.
+
+Das Panel spricht über die WebSocket-Befehle `gridinsight/overview`,
+`gridinsight/price_curve`, `gridinsight/months` und `gridinsight/compare`.
+
 ## Installation
 
 1. `custom_components/gridinsight` nach `<config>/custom_components/` kopieren, HA neu starten.
@@ -117,6 +136,14 @@ Energie 61,63 · Netz 35,93 · Abgaben 5,94 · brutto 124,20 €.
 ```bash
 pip install pytest-homeassistant-custom-component
 pytest
+```
+
+Vorschau des Panels ohne Home Assistant:
+
+```bash
+GI_WRITE_HARNESS=1 pytest tests/ha/test_panel_api.py   # Testdaten erzeugen
+python3 -m http.server 8766                             # im Repo-Verzeichnis
+# http://localhost:8766/tests/harness/index.html  (#light für helles Theme)
 ```
 
 ## Releases

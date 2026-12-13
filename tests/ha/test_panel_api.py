@@ -1,0 +1,140 @@
+"""WebSocket-API des Panels mit synthetischer Langzeitstatistik.
+
+Mit GI_WRITE_HARNESS=1 werden die Antworten als Testdaten für
+tests/harness/index.html geschrieben (Browser-Vorschau des Panels).
+"""
+
+import json
+import math
+import os
+from datetime import datetime, timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
+
+from custom_components.gridinsight.const import DOMAIN
+
+TZ = dt_util.get_time_zone("Europe/Vienna")
+HARNESS = Path(__file__).parents[1] / "harness"
+
+
+def _import_kwh(t: datetime) -> float:
+    base = 0.45 + 0.35 * math.sin((t.hour - 6) / 24 * 2 * math.pi) ** 2
+    winter = 1.0 + 0.6 * math.cos((t.timetuple().tm_yday - 15) / 365 * 2 * math.pi)
+    evening = 0.6 if 17 <= t.hour <= 21 else 0.0
+    return round((base + evening) * winter, 3)
+
+
+def _export_kwh(t: datetime) -> float:
+    season = max(0.0, math.sin((t.timetuple().tm_yday - 80) / 365 * 2 * math.pi) * 0.5 + 0.55)
+    sun = max(0.0, math.sin((t.hour - 6) / 14 * math.pi)) if 6 <= t.hour <= 20 else 0.0
+    return round(3.2 * season * sun, 3)
+
+
+async def fake_stats(hass, entities, start, end, period="hour"):
+    step = {"hour": timedelta(hours=1), "5minute": timedelta(minutes=5), "day": timedelta(days=1)}[period]
+    scale = step / timedelta(hours=1)
+    rows = {k: [] for k in entities}
+    t = start.astimezone(TZ)
+    while t < end:
+        if "import" in rows:
+            rows["import"].append((t, _import_kwh(t) * scale if period != "day" else sum(_import_kwh(t + timedelta(hours=i)) for i in range(24))))
+        if "export" in rows:
+            rows["export"].append((t, _export_kwh(t) * scale if period != "day" else sum(_export_kwh(t + timedelta(hours=i)) for i in range(24))))
+        t = (t.astimezone(dt_util.UTC) + step).astimezone(TZ)
+    return rows, []
+
+
+async def fake_spot(self, start, end, cache=None):
+    prices = {}
+    t = datetime.combine(start, datetime.min.time(), TZ).astimezone(dt_util.UTC)
+    stop = datetime.combine(end + timedelta(days=1), datetime.min.time(), TZ).astimezone(dt_util.UTC)
+    while t < stop:
+        local = t.astimezone(TZ)
+        dip = -6 * math.exp(-((local.hour + local.minute / 60 - 13) ** 2) / 6) if 3 <= local.month <= 9 else 0
+        peak = 5 * math.exp(-((local.hour + local.minute / 60 - 19) ** 2) / 4)
+        prices[t] = round(9 + peak + dip + 2 * math.sin(local.timetuple().tm_yday / 9), 3)
+        t += timedelta(minutes=15)
+    (cache or self.market).add_spot(prices)
+
+
+async def _setup(hass: HomeAssistant):
+    hass.states.async_set("sensor.bezug", "34000.0", {"unit_of_measurement": "kWh", "device_class": "energy", "state_class": "total_increasing"})
+    hass.states.async_set("sensor.einspeisung", "16700.0", {"unit_of_measurement": "kWh", "device_class": "energy", "state_class": "total_increasing"})
+    hass.states.async_set("sensor.leistung", "640", {"unit_of_measurement": "W", "device_class": "power"})
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    for answer in (
+        {"name": "Strom", "import_sensor": "sensor.bezug", "export_sensor": "sensor.einspeisung", "power_sensor": "sensor.leistung", "power_invert": False},
+        {"grid": "vorarlberg_ne7", "meter": "drehstrom", "grid_tariff": "et", "smart_meter_15min": True, "feed_in_meter": "none"},
+        {"product": "strom_tagnacht", "oeko_plus": True, "from": "2026-04-01"},
+        {"product": "pv_oeko_plus", "from": "2020-01-01"},
+    ):
+        flow = await hass.config_entries.flow.async_configure(flow["flow_id"], answer)
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    entry = flow["result"]
+    # Umstieg 2027/2028 wie im echten Setup
+    for product, start in (("pv_flex_fixpreis_2027", "2027-01-01"), ("pv_flex", "2028-01-01")):
+        res = await hass.config_entries.options.async_init(entry.entry_id)
+        res = await hass.config_entries.options.async_configure(res["flow_id"], {"next_step_id": "add_feed_in"})
+        await hass.config_entries.options.async_configure(res["flow_id"], {"product": product, "from": start})
+        await hass.async_block_till_done()
+    return entry
+
+
+async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
+    client = await hass_ws_client(hass)  # vor dem Zeitsprung: Token-iat
+    freezer.move_to(dt_util.as_utc(datetime(2026, 12, 13, 20, 7, tzinfo=TZ)))
+    await hass.config.async_set_time_zone("Europe/Vienna")
+    with patch("custom_components.gridinsight.coordinator.async_read_statistics", fake_stats), patch(
+        "custom_components.gridinsight.websocket.async_read_statistics", fake_stats
+    ), patch("custom_components.gridinsight.coordinator.GridInsightCoordinator.fetch_spot", fake_spot):
+        entry = await _setup(hass)
+        await hass.async_block_till_done()
+        out = {}
+
+        async def call(msg):
+            await client.send_json_auto_id(msg)
+            res = await client.receive_json()
+            assert res["success"], res
+            return res["result"]
+
+        out["entries"] = await call({"type": "gridinsight/entries"})
+        assert out["entries"]["entries"][0]["entry_id"] == entry.entry_id
+
+        ov = out["overview"] = await call({"type": "gridinsight/overview"})
+        assert ov["contract"]["product"] == "strom_tagnacht"
+        assert round(ov["price"]["total"], 2) == 20.01
+        parts = ov["price"]["parts"]
+        assert abs(sum(parts.values()) - ov["price"]["total"]) < 0.001
+        assert ov["feed_in"]["tier"] == 2 and ov["feed_in"]["tiers"][0]["up_to"] == 3500
+        assert {p["product"] for p in ov["products"]} >= {"strom_duo", "strom_flex", "strom_dynamisch", "strom_tagnacht"}
+        assert len(ov["products"][0]["profile"]) == 24
+        assert abs(ov["cost_per_hour"] - 0.64 * ov["price"]["total"] / 100) < 1e-4
+
+        curve = out["price_curve"] = await call({"type": "gridinsight/price_curve"})
+        assert len(curve["points"]) == 2 * 96
+        assert round(curve["points"][0]["total"], 2) == 20.01
+
+        months = out["months"] = await call({"type": "gridinsight/months", "count": 12})
+        assert [m["month"] for m in months["months"]][-1] == "2026-12"
+        june = next(m for m in months["months"] if m["month"] == "2026-06")
+        assert june["costs"]["energie"] > 0 and june["revenue"] > 0
+        jan = next(m for m in months["months"] if m["month"] == "2026-01")
+        assert jan["warnings"]  # TagNacht erst ab 1.4.2026 hinterlegt
+
+        cmp = out["compare"] = await call({"type": "gridinsight/compare"})
+        assert cmp["von"] == "2026-04-01"
+        names = {r["product"]: r for r in cmp["results"]}
+        assert names["_current"]["total"] == names["strom_tagnacht"]["total"]
+        assert names["strom_dynamisch"]["complete"]
+        assert names["strom_flex"]["estimated_eur"] > 0  # Index Apr–Jun 2026 fehlt
+
+        if os.environ.get("GI_WRITE_HARNESS"):
+            HARNESS.mkdir(exist_ok=True)
+            (HARNESS / "data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+
+    assert await hass.config_entries.async_unload(entry.entry_id)

@@ -161,6 +161,9 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.supply_contracts = [Contract.from_dict(c) for c in self.opts.get(CONF_SUPPLY_CONTRACTS, [])]
         self.feed_in_contracts = [Contract.from_dict(c) for c in self.opts.get(CONF_FEED_IN_CONTRACTS, [])]
         self.market = MarketCache()
+        self._history = MarketCache(max_age_days=None)
+        self._history_chunks: set[tuple[str, str]] = set()
+        self.panel_cache: dict[Any, tuple[datetime, Any]] = {}
         self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
         self._fetched: dict[str, datetime] = {}
@@ -402,13 +405,40 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             resp.raise_for_status()
             return await resp.text()
 
-    async def fetch_spot(self, start: date, end: date) -> None:
+    async def fetch_spot(self, start: date, end: date, cache: MarketCache | None = None) -> None:
         session = async_get_clientsession(self.hass)
         params = {"bzn": "AT", "start": start.isoformat(), "end": end.isoformat()}
         async with session.get(ENERGY_CHARTS_URL, params=params, timeout=30) as resp:
             resp.raise_for_status()
             payload = await resp.json(content_type=None)
-        self.market.add_spot(parse_energy_charts(payload))
+        (cache or self.market).add_spot(parse_energy_charts(payload))
+
+    async def history_market(self, start: date, end: date, need_spot: bool) -> tuple[MarketCache, list[str]]:
+        """Marktdaten für längere Zeiträume (Panel: Monate, Tarifvergleich).
+
+        Spotpreise werden in 30-Tage-Blöcken geladen und im Speicher gehalten
+        (nicht gespeichert); Monatsindizes kommen aus dem laufenden Cache.
+        """
+        hist = self._history
+        hist.indices = self.market.indices
+        notes: list[str] = []
+        if need_spot:
+            day = start
+            while day <= end:
+                chunk_end = min(day + timedelta(days=29), end)
+                key = (day.isoformat(), chunk_end.isoformat())
+                complete = chunk_end < dt_util.now().astimezone(TZ).date() - timedelta(days=1)
+                if key not in self._history_chunks:
+                    try:
+                        await self.fetch_spot(day, chunk_end, hist)
+                        if complete:
+                            self._history_chunks.add(key)
+                    except Exception as err:  # noqa: BLE001
+                        notes.append(f"Spotpreise {day:%d.%m.%Y}–{chunk_end:%d.%m.%Y} nicht ladbar: {err}")
+                day = chunk_end + timedelta(days=1)
+            hist.add_spot({k: v for k, v in self.market.spot_range(
+                datetime.combine(start, time.min, TZ), datetime.combine(end + timedelta(days=2), time.min, TZ))})
+        return hist, notes
 
     async def _refresh_market(self) -> None:
         now = dt_util.now().astimezone(TZ)

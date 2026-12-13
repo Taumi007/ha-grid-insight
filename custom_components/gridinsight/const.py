@@ -22,3 +22,7 @@ DEFAULT_GRID = "vorarlberg_ne7"
 
 SERVICE_CALCULATE = "rechnung_berechnen"
 SERVICE_BACKFILL = "statistik_nachladen"
+
+PANEL_URL = "gridinsight"
+PANEL_ELEMENT = "gridinsight-panel"
+STATIC_URL = "/gridinsight_static"

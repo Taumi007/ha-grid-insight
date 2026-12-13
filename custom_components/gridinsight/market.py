@@ -119,7 +119,8 @@ def parse_energy_charts(payload: dict[str, Any]) -> dict[datetime, float]:
 class MarketCache:
     """Hält Spotpreise und Monatsindizes; implementiert tariff.MarketData."""
 
-    def __init__(self) -> None:
+    def __init__(self, max_age_days: int | None = 40) -> None:
+        self.max_age_days = max_age_days
         self._spot: dict[datetime, float] = {}
         self._keys: list[datetime] = []
         self._interval = timedelta(minutes=15)
@@ -135,7 +136,9 @@ class MarketCache:
         if len(self._keys) > 1:
             diffs = [b - a for a, b in zip(self._keys, self._keys[1:])]
             self._interval = min(d for d in diffs if d.total_seconds() > 0)
-        cutoff = datetime.now(timezone.utc) - timedelta(days=40)
+        if self.max_age_days is None:
+            return
+        cutoff = datetime.now(timezone.utc) - timedelta(days=self.max_age_days)
         if self._keys and self._keys[0] < cutoff:
             self._spot = {k: v for k, v in self._spot.items() if k >= cutoff}
             self._keys = sorted(self._spot)

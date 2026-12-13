@@ -1,12 +1,20 @@
 {
   "domain": "gridinsight",
   "name": "GridInsight",
-  "after_dependencies": ["recorder"],
+  "after_dependencies": [
+    "recorder",
+    "http",
+    "frontend",
+    "panel_custom"
+  ],
   "codeowners": [],
   "config_flow": true,
   "documentation": "https://github.com/Taumi007/ha-grid-insight",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.5.0",
+  "dependencies": [
+    "websocket_api"
+  ]
 }

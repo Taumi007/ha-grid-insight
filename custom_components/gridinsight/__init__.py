@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
 import voluptuous as vol
 
@@ -18,11 +20,17 @@ from .const import (
     CONF_IMPORT_SENSOR,
     CUSTOM_TARIFF_FILE,
     DOMAIN,
+    PANEL_ELEMENT,
+    PANEL_URL,
+    STATIC_URL,
     SERVICE_BACKFILL,
     SERVICE_CALCULATE,
 )
 from .coordinator import GridInsightCoordinator, HourlyMarket, async_read_statistics
 from .tariff import TZ, TariffDB, calculate_period
+from .websocket import async_register_commands
+
+FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,6 +58,7 @@ async def async_load_db(hass: HomeAssistant) -> TariffDB:
 
 
 async def async_setup(hass: HomeAssistant, config) -> bool:
+    async_register_commands(hass)
     def _coordinator(call: ServiceCall) -> GridInsightCoordinator:
         entry = hass.config_entries.async_get_entry(call.data["config_entry_id"])
         if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
@@ -90,10 +99,54 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    await _register_panel(hass)
     if coordinator.needs_backfill:
         # Erster Start: bisherige Kosten des Jahres aus der Statistik aufbauen
         entry.async_create_background_task(hass, _auto_backfill(coordinator), f"{DOMAIN}_backfill")
     return True
+
+
+async def _register_panel(hass: HomeAssistant) -> None:
+    """Seitenleisten-Panel "GridInsight" (einmal für alle Einträge)."""
+    if "frontend" not in hass.config.components or getattr(hass, "http", None) is None:
+        return
+    from homeassistant.components import frontend, panel_custom
+    from homeassistant.components.http import StaticPathConfig
+
+    flags = hass.data.setdefault(DOMAIN, {})
+    if not flags.get("static"):
+        def newest() -> str:
+            digest = hashlib.sha1()
+            for p in sorted(FRONTEND_DIR.glob("*.js")):
+                digest.update(p.read_bytes())
+            return digest.hexdigest()[:10]
+
+        version = await hass.async_add_executor_job(newest)
+        flags["base"] = f"{STATIC_URL}/{version}"
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(flags["base"], str(FRONTEND_DIR), cache_headers=False)]
+        )
+        flags["static"] = True
+    if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
+        return
+    await panel_custom.async_register_panel(
+        hass,
+        webcomponent_name=PANEL_ELEMENT,
+        frontend_url_path=PANEL_URL,
+        module_url=f"{flags['base']}/gridinsight-panel.js",
+        sidebar_title="GridInsight",
+        sidebar_icon="mdi:chart-timeline-variant-shimmer",
+        require_admin=False,
+        config={},
+    )
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    if not [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]:
+        if "frontend" in hass.config.components:
+            from homeassistant.components import frontend
+
+            frontend.async_remove_panel(hass, PANEL_URL)
 
 
 async def _auto_backfill(coordinator: GridInsightCoordinator) -> None:

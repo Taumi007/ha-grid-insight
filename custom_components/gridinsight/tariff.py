@@ -11,6 +11,7 @@ Konventionen:
 from __future__ import annotations
 
 import copy
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -330,24 +331,32 @@ def supply_price(
     d = local.date()
     contract = active_contract(contracts, d)
     if contract is None:
-        raise PriceUnavailable(f"Kein Liefervertrag für {d}")
-    product = db.supply_products().get(contract.product)
+        if not allow_missing_energy:
+            raise PriceUnavailable(f"Kein Liefervertrag für {d}")
+        # Netz und Abgaben hängen nicht am Lieferanten -> trotzdem rechnen
+        contract = Contract(d, "", False)
+        product = {"name": "Kein Liefervertrag", "versions": []}
+    else:
+        product = db.supply_products().get(contract.product)
     if product is None:
         raise PriceUnavailable(f"Unbekanntes Produkt {contract.product}")
     pv = db.version_at(product["versions"], d)
-    if pv is None:
-        raise PriceUnavailable(f"{contract.product}: keine Preise für {d}")
 
     band = "normal"
     estimated = False
     spot = None
     missing = None
     try:
+        if not contract.product:
+            raise PriceUnavailable(f"Kein Liefervertrag für {d}")
+        if pv is None:
+            raise PriceUnavailable(f"{contract.product}: keine Preise für {d}")
         energy, band, spot = _supply_energy(db, product, contract, pv, local, d, settings, market, when)
     except PriceUnavailable as err:
         if not allow_missing_energy:
             raise
         energy, missing = 0.0, str(err)
+        pv = pv or {}
 
     if not missing:
         energy += _adjustments(pv, d)
@@ -635,6 +644,8 @@ class Invoice:
     feed_in_net: float = 0.0
     feed_in_lines: list[InvoiceLine] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    energy_missing_kwh: float = 0.0     # in import_kwh enthalten, aber ohne Energiepreis
+    unpriced_kwh: float = 0.0           # ganz ohne Preis (kein Vertrag) – nicht in import_kwh
 
     # Rechnungslogik wie bei vkw / Vorarlberg Netz: jede Position wird
     # kaufmännisch auf Cent gerundet und zu Gruppen (Energie, Netz, Abgaben)
@@ -719,6 +730,9 @@ _FIXED_LABELS = {
 }
 
 
+_DATE_IN_REASON = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
 def calculate_period(
     db: TariffDB,
     start: datetime,
@@ -751,10 +765,12 @@ def calculate_period(
             price = supply_price(db, when, contracts, settings, market, allow_missing_energy=True)
         except PriceUnavailable as err:
             missing_kwh[str(err)] += kwh
+            invoice.unpriced_kwh += kwh
             continue
         invoice.import_kwh += kwh
         if price.energy_missing:
             missing_kwh[price.energy_missing] += kwh
+            invoice.energy_missing_kwh += kwh
         for comp, rate in price.components().items():
             if comp == "oeko_plus" and not rate:
                 continue
@@ -767,8 +783,21 @@ def calculate_period(
                 buckets[(comp, "spot_kwh", -1.0)] += kwh
                 continue
             buckets[(comp, band, round(rate, 6))] += kwh
+    # gleiche Ursache an vielen Tagen -> eine Meldung mit Zeitraum
+    grouped: dict[str, list] = {}
     for reason, kwh in missing_kwh.items():
-        invoice.warnings.append(f"{reason} – {kwh:,.3f} kWh ohne Energiepreis gerechnet")
+        m = _DATE_IN_REASON.search(reason)
+        key = _DATE_IN_REASON.sub("{d}", reason) if m else reason
+        g = grouped.setdefault(key, [None, None, 0.0])
+        if m:
+            g[0] = min(g[0] or m.group(0), m.group(0))
+            g[1] = max(g[1] or m.group(0), m.group(0))
+        g[2] += kwh
+    for key, (first, last, kwh) in grouped.items():
+        when_txt = first if first == last else f"{first} bis {last}"
+        reason = key.replace("{d}", when_txt) if first else key
+        amount = f"{kwh:.1f}".replace(".", ",")
+        invoice.warnings.append(f"{reason} – {amount} kWh ohne Energiepreis gerechnet")
 
     for (comp, band, rate), amount in sorted(buckets.items(), key=lambda i: (list(_LABELS).index(i[0][0]), i[0][1], i[0][2])):
         group, label = _LABELS[comp]

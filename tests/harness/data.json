@@ -1,0 +1,3245 @@
+{
+ "entries": {
+  "entries": [
+   {
+    "entry_id": "01M9R5SGY23FS0DW9AJFS9PT89",
+    "title": "Strom"
+   }
+  ]
+ },
+ "overview": {
+  "entry_id": "01M9R5SGY23FS0DW9AJFS9PT89",
+  "title": "Strom",
+  "now": "2026-12-13T20:07:00+01:00",
+  "contract": {
+   "from": "2026-04-01",
+   "product": "strom_tagnacht",
+   "name": "vkw Strom TagNacht (Bestandsprodukt)",
+   "type": "fixed",
+   "oeko_plus": true
+  },
+  "feed_in_contract": {
+   "from": "2020-01-01",
+   "product": "pv_oeko_plus",
+   "name": "Strom PV-Einspeisetarif Öko+ (Bestandstarif)",
+   "type": "fixed",
+   "oeko_plus": false
+  },
+  "contracts": [
+   {
+    "from": "2026-04-01",
+    "product": "strom_tagnacht",
+    "name": "vkw Strom TagNacht (Bestandsprodukt)",
+    "type": "fixed",
+    "oeko_plus": true
+   }
+  ],
+  "feed_in_contracts": [
+   {
+    "from": "2020-01-01",
+    "product": "pv_oeko_plus",
+    "name": "Strom PV-Einspeisetarif Öko+ (Bestandstarif)",
+    "type": "fixed",
+    "oeko_plus": false
+   },
+   {
+    "from": "2027-01-01",
+    "product": "pv_flex_fixpreis_2027",
+    "name": "PV-Einspeisetarif Flex mit Fixpreis 2027 (Umstiegsangebot)",
+    "type": "fixed",
+    "oeko_plus": false
+   },
+   {
+    "from": "2028-01-01",
+    "product": "pv_flex",
+    "name": "PV-Einspeisetarif Flex (Referenzmarktwert PV)",
+    "type": "monthly_index",
+    "oeko_plus": false
+   }
+  ],
+  "power_kw": 0.64,
+  "has_export": true,
+  "price": {
+   "total": 20.0076,
+   "energy": 12.72,
+   "parts": {
+    "energie": 10.6,
+    "netz": 5.353,
+    "abgaben": 0.72,
+    "ust": 3.3346
+   },
+   "net": {
+    "energie": 9.9,
+    "oeko_plus": 0.7,
+    "netznutzung": 4.96,
+    "netzverlust": 0.393,
+    "erneuerbaren_foerderbeitrag": 0.62,
+    "elektrizitaetsabgabe": 0.1
+   },
+   "vat_rate": 0.2,
+   "energy_band": "normal",
+   "grid_band": "normal",
+   "estimated": false,
+   "spot": null
+  },
+  "products": [
+   {
+    "product": "strom_duo",
+    "name": "vkw Strom Duo (reduzierter Sommertarif)",
+    "type": "time_window",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 43.2,
+    "available": true,
+    "energy": 12.12,
+    "total": 19.4076,
+    "estimated": false,
+    "profile": [
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408,
+     19.408
+    ]
+   },
+   {
+    "product": "strom_flex",
+    "name": "vkw Strom Flex (monatlicher Preis)",
+    "type": "monthly_index",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 43.2,
+    "available": true,
+    "energy": 35.086,
+    "total": 42.3736,
+    "estimated": false,
+    "profile": [
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374,
+     42.374
+    ]
+   },
+   {
+    "product": "strom_dynamisch",
+    "name": "vkw Strom Dynamisch (1/4-h EPEX Spot AT)",
+    "type": "spot",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 44.64,
+    "available": true,
+    "energy": null,
+    "total": null,
+    "error": "Kein Spotpreis für 2026-12-13T20:07:00+01:00",
+    "profile": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "product": "strom_tagnacht",
+    "name": "vkw Strom TagNacht (Bestandsprodukt)",
+    "type": "fixed",
+    "current": true,
+    "oeko_plus": true,
+    "base_fee_year": 25.2,
+    "available": true,
+    "energy": 12.72,
+    "total": 20.0076,
+    "estimated": false,
+    "profile": [
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008
+    ]
+   },
+   {
+    "product": "strom_einfach",
+    "name": "vkw Strom Einfach (Bestandsprodukt)",
+    "type": "fixed",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 25.2,
+    "available": true,
+    "energy": 12.72,
+    "total": 20.0076,
+    "estimated": false,
+    "profile": [
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008
+    ]
+   },
+   {
+    "product": "strom_waerme",
+    "name": "vkw Strom Wärme (Bestandsprodukt, eigener Zähler)",
+    "type": "fixed",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 12.6,
+    "available": true,
+    "energy": 12.72,
+    "total": 20.0076,
+    "estimated": false,
+    "profile": [
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008,
+     20.008
+    ]
+   }
+  ],
+  "fixed": {
+   "total_gross": 140.42,
+   "vat_rate": 0.2,
+   "components": {
+    "grundpreis_energie": 25.2,
+    "netznutzung_grundpreis": 64.8,
+    "erneuerbaren_foerderbeitrag_lp": 4.56,
+    "erneuerbaren_foerderpauschale": 22.82,
+    "messentgelt": 23.04
+   }
+  },
+  "periods": {
+   "day": {
+    "start": "2026-12-13T00:00:00+01:00",
+    "kwh": 21.446,
+    "variable": 4.29,
+    "fixed": 0.32,
+    "total": 4.61
+   },
+   "month": {
+    "start": "2026-12-01T00:00:00+01:00",
+    "kwh": 338.038,
+    "variable": 67.63,
+    "fixed": 4.94,
+    "total": 72.57
+   },
+   "year": {
+    "start": "2026-01-01T00:00:00+01:00",
+    "kwh": 6062.27,
+    "variable": 904.3,
+    "fixed": 127.22,
+    "total": 1031.52
+   }
+  },
+  "cost_per_hour": 0.128,
+  "feed_in_periods": {
+   "day": {
+    "kwh": 1.517,
+    "revenue": 0.11
+   },
+   "month": {
+    "kwh": 23.272,
+    "revenue": 1.63
+   },
+   "year": {
+    "kwh": 5674.656,
+    "revenue": 467.23
+   }
+  },
+  "feed_in": {
+   "price": 7.0,
+   "product": "pv_oeko_plus",
+   "name": "Strom PV-Einspeisetarif Öko+ (Bestandstarif)",
+   "tier": 2,
+   "tier_label": "Stufe 2 (über 3.500 kWh/Jahr)",
+   "tiers": [
+    {
+     "up_to": 3500,
+     "price": 9.0
+    },
+    {
+     "price": 7.0
+    }
+   ],
+   "year_kwh": 5674.7,
+   "condition_ok": true,
+   "note": null,
+   "estimated": false,
+   "index_month": null
+  }
+ },
+ "price_curve": {
+  "start": "2026-12-13T00:00:00+01:00",
+  "end": "2026-12-15T00:00:00+01:00",
+  "step_minutes": 15,
+  "points": [
+   {
+    "t": "2026-12-13T00:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T00:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T00:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T00:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T01:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T01:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T01:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T01:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T02:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T02:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T02:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T02:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T03:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T03:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T03:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T03:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T04:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T04:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T04:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T04:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T05:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T05:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T05:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T05:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T06:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T06:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T06:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T06:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T07:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T07:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T07:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T07:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T08:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T08:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T08:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T08:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T09:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T09:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T09:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T09:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T10:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T10:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T10:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T10:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T11:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T11:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T11:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T11:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T12:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T12:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T12:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T12:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T13:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T13:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T13:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T13:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T14:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T14:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T14:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T14:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T15:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T15:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T15:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T15:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T16:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T16:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T16:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T16:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T17:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T17:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T17:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T17:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T18:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T18:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T18:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T18:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T19:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T19:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T19:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T19:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T20:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T20:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T20:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T20:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T21:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T21:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T21:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T21:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T22:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T22:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T22:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T22:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T23:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T23:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T23:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-13T23:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T00:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T00:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T00:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T00:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T01:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T01:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T01:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T01:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T02:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T02:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T02:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T02:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T03:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T03:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T03:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T03:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T04:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T04:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T04:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T04:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T05:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T05:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T05:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T05:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T06:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T06:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T06:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T06:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T07:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T07:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T07:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T07:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T08:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T08:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T08:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T08:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T09:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T09:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T09:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T09:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T10:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T10:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T10:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T10:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T11:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T11:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T11:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T11:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T12:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T12:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T12:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T12:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T13:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T13:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T13:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T13:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T14:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T14:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T14:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T14:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T15:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T15:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T15:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T15:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T16:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T16:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T16:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T16:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T17:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T17:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T17:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T17:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T18:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T18:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T18:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T18:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T19:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T19:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T19:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T19:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T20:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T20:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T20:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T20:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T21:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T21:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T21:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T21:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T22:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T22:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T22:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T22:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T23:00:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T23:15:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T23:30:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   },
+   {
+    "t": "2026-12-14T23:45:00+01:00",
+    "total": 20.0076,
+    "parts": {
+     "energie": 10.6,
+     "netz": 5.353,
+     "abgaben": 0.72,
+     "ust": 3.3346
+    },
+    "band": "normal",
+    "grid_band": "normal"
+   }
+  ],
+  "feed_in": [
+   {
+    "t": "2026-12-13T00:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T01:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T02:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T03:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T04:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T05:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T06:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T07:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T08:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T09:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T10:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T11:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T12:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T13:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T14:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T15:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T16:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T17:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T18:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T19:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T20:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T21:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T22:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-13T23:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T00:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T01:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T02:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T03:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T04:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T05:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T06:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T07:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T08:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T09:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T10:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T11:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T12:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T13:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T14:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T15:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T16:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T17:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T18:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T19:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T20:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T21:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T22:00:00+01:00",
+    "price": 7.0
+   },
+   {
+    "t": "2026-12-14T23:00:00+01:00",
+    "price": 7.0
+   }
+  ],
+  "now": "2026-12-13T20:07:00+01:00"
+ },
+ "months": {
+  "months": [
+   {
+    "month": "2026-01",
+    "partial": false,
+    "import_kwh": 888.8,
+    "export_kwh": 96.2,
+    "costs": {
+     "energie": 0.0,
+     "netz": 57.09,
+     "abgaben": 7.68,
+     "grundpreise": 9.79
+    },
+    "total": 74.56,
+    "avg_ct": 8.39,
+    "revenue": 8.66,
+    "warnings": [
+     "Kein Liefervertrag für 2026-01-01 bis 2026-01-31 – 888.782 kWh ohne Energiepreis gerechnet",
+     "Bedingung nicht erfüllt: Strombezug ohne Öko+"
+    ]
+   },
+   {
+    "month": "2026-02",
+    "partial": false,
+    "import_kwh": 763.1,
+    "export_kwh": 217.0,
+    "costs": {
+     "energie": 0.0,
+     "netz": 49.02,
+     "abgaben": 6.59,
+     "grundpreise": 8.84
+    },
+    "total": 64.45,
+    "avg_ct": 8.45,
+    "revenue": 19.53,
+    "warnings": [
+     "Kein Liefervertrag für 2026-02-01 bis 2026-02-28 – 763.136 kWh ohne Energiepreis gerechnet",
+     "Bedingung nicht erfüllt: Strombezug ohne Öko+"
+    ]
+   },
+   {
+    "month": "2026-03",
+    "partial": false,
+    "import_kwh": 726.7,
+    "export_kwh": 446.9,
+    "costs": {
+     "energie": 0.0,
+     "netz": 46.68,
+     "abgaben": 6.28,
+     "grundpreise": 9.79
+    },
+    "total": 62.75,
+    "avg_ct": 8.64,
+    "revenue": 40.22,
+    "warnings": [
+     "Kein Liefervertrag für 2026-03-01 bis 2026-03-31 – 726.665 kWh ohne Energiepreis gerechnet",
+     "Bedingung nicht erfüllt: Strombezug ohne Öko+"
+    ]
+   },
+   {
+    "month": "2026-04",
+    "partial": false,
+    "import_kwh": 544.2,
+    "export_kwh": 647.7,
+    "costs": {
+     "energie": 69.22,
+     "netz": 33.37,
+     "abgaben": 4.7,
+     "grundpreise": 11.54
+    },
+    "total": 118.83,
+    "avg_ct": 21.84,
+    "revenue": 58.29,
+    "warnings": []
+   },
+   {
+    "month": "2026-05",
+    "partial": false,
+    "import_kwh": 395.9,
+    "export_kwh": 841.6,
+    "costs": {
+     "energie": 50.36,
+     "netz": 24.28,
+     "abgaben": 3.42,
+     "grundpreise": 11.93
+    },
+    "total": 89.99,
+    "avg_ct": 22.73,
+    "revenue": 75.74,
+    "warnings": []
+   },
+   {
+    "month": "2026-06",
+    "partial": false,
+    "import_kwh": 264.1,
+    "export_kwh": 888.5,
+    "costs": {
+     "energie": 33.6,
+     "netz": 16.2,
+     "abgaben": 2.28,
+     "grundpreise": 11.54
+    },
+    "total": 63.62,
+    "avg_ct": 24.09,
+    "revenue": 79.97,
+    "warnings": []
+   },
+   {
+    "month": "2026-07",
+    "partial": false,
+    "import_kwh": 227.1,
+    "export_kwh": 877.2,
+    "costs": {
+     "energie": 28.89,
+     "netz": 13.93,
+     "abgaben": 1.96,
+     "grundpreise": 11.93
+    },
+    "total": 56.71,
+    "avg_ct": 24.97,
+    "revenue": 68.65,
+    "warnings": []
+   },
+   {
+    "month": "2026-08",
+    "partial": false,
+    "import_kwh": 271.7,
+    "export_kwh": 727.7,
+    "costs": {
+     "energie": 34.56,
+     "netz": 16.66,
+     "abgaben": 2.35,
+     "grundpreise": 11.93
+    },
+    "total": 65.5,
+    "avg_ct": 24.11,
+    "revenue": 50.94,
+    "warnings": []
+   },
+   {
+    "month": "2026-09",
+    "partial": false,
+    "import_kwh": 380.6,
+    "export_kwh": 497.6,
+    "costs": {
+     "energie": 48.41,
+     "netz": 23.34,
+     "abgaben": 3.29,
+     "grundpreise": 11.54
+    },
+    "total": 86.58,
+    "avg_ct": 22.75,
+    "revenue": 34.83,
+    "warnings": []
+   },
+   {
+    "month": "2026-10",
+    "partial": false,
+    "import_kwh": 560.2,
+    "export_kwh": 292.6,
+    "costs": {
+     "energie": 71.26,
+     "netz": 35.99,
+     "abgaben": 4.84,
+     "grundpreise": 11.93
+    },
+    "total": 124.02,
+    "avg_ct": 22.14,
+    "revenue": 20.48,
+    "warnings": []
+   },
+   {
+    "month": "2026-11",
+    "partial": false,
+    "import_kwh": 701.8,
+    "export_kwh": 118.4,
+    "costs": {
+     "energie": 89.27,
+     "netz": 45.08,
+     "abgaben": 6.06,
+     "grundpreise": 11.54
+    },
+    "total": 151.95,
+    "avg_ct": 21.65,
+    "revenue": 8.29,
+    "warnings": []
+   },
+   {
+    "month": "2026-12",
+    "partial": true,
+    "import_kwh": 339.6,
+    "export_kwh": 23.3,
+    "costs": {
+     "energie": 43.2,
+     "netz": 21.82,
+     "abgaben": 2.93,
+     "grundpreise": 4.94
+    },
+    "total": 72.89,
+    "avg_ct": 21.46,
+    "revenue": 1.63,
+    "warnings": []
+   }
+  ],
+  "notes": []
+ },
+ "compare": {
+  "von": "2026-04-01",
+  "bis": "2026-12-13",
+  "import_kwh": 3685.3,
+  "results": [
+   {
+    "product": "_current",
+    "name": "Ihr Vertrag",
+    "current": true,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 468.76,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 98.81
+    },
+    "total": 830.08,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 22.52,
+    "complete": true,
+    "unusable": false
+   },
+   {
+    "product": "strom_duo",
+    "name": "vkw Strom Duo (reduzierter Sommertarif)",
+    "type": "time_window",
+    "current": false,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 440.54,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 111.47
+    },
+    "total": 814.52,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 22.1,
+    "complete": true,
+    "unusable": false
+   },
+   {
+    "product": "strom_flex",
+    "name": "vkw Strom Flex (monatlicher Preis)",
+    "type": "monthly_index",
+    "current": false,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 655.46,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 111.47
+    },
+    "total": 1347.57,
+    "estimated_eur": 318.13,
+    "missing_kwh": 1204.2,
+    "import_kwh": 3685.3,
+    "avg_ct": 36.57,
+    "complete": false,
+    "unusable": false
+   },
+   {
+    "product": "strom_dynamisch",
+    "name": "vkw Strom Dynamisch (1/4-h EPEX Spot AT)",
+    "type": "spot",
+    "current": false,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 495.23,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 112.49
+    },
+    "total": 870.23,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 23.61,
+    "complete": true,
+    "unusable": false
+   },
+   {
+    "product": "strom_tagnacht",
+    "name": "vkw Strom TagNacht (Bestandsprodukt)",
+    "type": "fixed",
+    "current": true,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 468.76,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 98.81
+    },
+    "total": 830.08,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 22.52,
+    "complete": true,
+    "unusable": false
+   },
+   {
+    "product": "strom_einfach",
+    "name": "vkw Strom Einfach (Bestandsprodukt)",
+    "type": "fixed",
+    "current": false,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 468.76,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 98.81
+    },
+    "total": 830.08,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 22.52,
+    "complete": true,
+    "unusable": false
+   },
+   {
+    "product": "strom_waerme",
+    "name": "vkw Strom Wärme (Bestandsprodukt, eigener Zähler)",
+    "type": "fixed",
+    "current": false,
+    "oeko_plus": true,
+    "costs": {
+     "energie": 468.76,
+     "netz": 230.67,
+     "abgaben": 31.84,
+     "grundpreise": 89.94
+    },
+    "total": 821.21,
+    "estimated_eur": 0.0,
+    "missing_kwh": 0.0,
+    "import_kwh": 3685.3,
+    "avg_ct": 22.28,
+    "complete": true,
+    "unusable": false
+   }
+  ],
+  "notes": []
+ }
+}

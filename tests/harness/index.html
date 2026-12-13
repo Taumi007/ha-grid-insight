@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridInsight Testumgebung</title>
+<style>
+  :root {
+    --primary-background-color: #111111; --card-background-color: #1c1c1c; --primary-text-color: #e1e1e1;
+    --secondary-text-color: #9b9b9b; --divider-color: rgba(225,225,225,.12); --primary-color: #4682b4;
+    --disabled-text-color: #6f6f6f; --error-color: #ef5350; --app-header-background-color: #1c1c1c;
+  }
+  :root.light {
+    --primary-background-color: #fafafa; --card-background-color: #ffffff; --primary-text-color: #212121;
+    --secondary-text-color: #727272; --divider-color: rgba(0,0,0,.12); --app-header-background-color: #ffffff;
+  }
+  html, body { margin: 0; height: 100%; background: var(--primary-background-color); }
+  gridinsight-panel { display: block; min-height: 100vh; }
+</style>
+</head>
+<body>
+<gridinsight-panel></gridinsight-panel>
+<script type="module">
+  // Testdaten: GI_WRITE_HARNESS=1 pytest tests/ha/test_panel_api.py
+  const light = location.hash === "#light";
+  if (light) document.documentElement.classList.add("light");
+  const data = await fetch("data.json").then((r) => r.json());
+  window.calls = [];
+  const hass = {
+    themes: { darkMode: !light },
+    language: "de",
+    config: { time_zone: "Europe/Vienna" },
+    locale: { time_zone: "server" },
+    callWS: async (msg) => {
+      window.calls.push(msg);
+      await new Promise((r) => setTimeout(r, 50));
+      switch (msg.type) {
+        case "gridinsight/entries": return structuredClone(data.entries);
+        case "gridinsight/overview": return structuredClone(data.overview);
+        case "gridinsight/price_curve": return structuredClone(data.price_curve);
+        case "gridinsight/months": {
+          const m = structuredClone(data.months);
+          m.months = m.months.slice(-(msg.count ?? 12));
+          return m;
+        }
+        case "gridinsight/compare": return structuredClone(data.compare);
+      }
+      throw new Error("unbekannt " + msg.type);
+    },
+  };
+  await import("../../custom_components/gridinsight/frontend/gridinsight-panel.js");
+  const el = document.querySelector("gridinsight-panel");
+  el.narrow = new URLSearchParams(location.search).has("narrow");
+  el.panel = { config: {} };
+  el.hass = hass;
+  window.panel = el;
+</script>
+</body>
+</html>
