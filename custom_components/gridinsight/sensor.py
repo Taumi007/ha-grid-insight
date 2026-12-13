@@ -105,7 +105,7 @@ def _period_attrs(period):
             "fixkosten_anteilig_eur": round(info["fixed_gross"], 2),
             "verbrauchsabhaengig_netto_eur": {k: round(v, 2) for k, v in info["variable_net"].items()},
             "fixkosten_anteilig_netto_eur": {k: round(v, 2) for k, v in info["fixed_net"].items() if v},
-            "durchschnitt_ct_kwh_brutto": round(info["total_gross"] / info["kwh"] * 100, 2) if info["kwh"] else None,
+            "durchschnitt_ct_kwh_brutto": round(info["total_gross"] / info["kwh"] * 100, 2) if info["kwh"] >= 1 else None,
             "ust_satz": vat,
         }
     return fn
@@ -183,7 +183,7 @@ def _feed_period_attrs(period):
         info = d["feed_in_periods"][period]
         return {
             "einspeisung_kwh": round(info["kwh"], 3),
-            "durchschnitt_ct_kwh": round(info["revenue"] / info["kwh"] * 100, 2) if info["kwh"] else None,
+            "durchschnitt_ct_kwh": round(info["revenue"] / info["kwh"] * 100, 2) if info["kwh"] >= 1 else None,
         }
     return fn
 

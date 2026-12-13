@@ -13,3 +13,15 @@ rechnung_berechnen:
       required: true
       selector:
         date:
+
+statistik_nachladen:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gridinsight
+    ab:
+      required: false
+      selector:
+        date:

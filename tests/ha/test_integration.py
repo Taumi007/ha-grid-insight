@@ -118,3 +118,48 @@ async def test_full_flow_and_costs(hass: HomeAssistant, freezer) -> None:
     assert any("Grundpreis" in p["position"] for p in resp["positionen"])
 
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_backfill_from_statistics(hass: HomeAssistant, freezer) -> None:
+    tz = dt_util.get_time_zone("Europe/Vienna")
+    freezer.move_to(dt_util.as_utc(datetime(2026, 12, 13, 20, 7, tzinfo=tz)))
+    await hass.config.async_set_time_zone("Europe/Vienna")
+
+    calls = []
+
+    async def fake_stats(hass_, entities, start, end, period="hour"):
+        calls.append(period)
+        if period == "hour":
+            rows = {
+                "import": [(datetime(2026, 12, 1, 20, tzinfo=tz), 10.0), (datetime(2026, 12, 13, 12, tzinfo=tz), 5.0)],
+                "export": [(datetime(2026, 7, 1, 12, tzinfo=tz), 100.0)],
+            }
+            return rows, ["sensor.einspeisung 22.11.2026 23:00: -16330.464 kWh ignoriert (Statistik-Sprung)"]
+        return {"import": [(datetime(2026, 12, 13, 20, 0, tzinfo=tz), 0.5)], "export": []}, []
+
+    with patch("custom_components.gridinsight.coordinator.async_read_statistics", fake_stats):
+        entry = await _create(hass)
+        await hass.async_block_till_done()
+        assert calls == ["hour", "5minute"]
+        month = hass.states.get("sensor.strom_stromkosten_monat").attributes
+        assert month["bezug_kwh"] == 15.5
+        assert hass.states.get("sensor.strom_stromkosten_heute").attributes["bezug_kwh"] == 5.5
+        assert hass.states.get("sensor.strom_einspeiseerlos_jahr").attributes["einspeisung_kwh"] == 100.0
+        # Juli: PV Öko+ 9 ct
+        assert float(hass.states.get("sensor.strom_einspeiseerlos_jahr").state) == 9.0
+
+        # live weiterzählen ohne Doppelbuchung
+        _set(hass, IMPORT, "1001.0", "kWh", "energy")
+        await hass.async_block_till_done()
+        assert hass.states.get("sensor.strom_stromkosten_heute").attributes["bezug_kwh"] == 6.5
+
+        # Service: erneut aufbauen -> gleiche Werte, Hinweis auf Sprung
+        resp = await hass.services.async_call(
+            DOMAIN, "statistik_nachladen", {"config_entry_id": entry.entry_id}, blocking=True, return_response=True
+        )
+        assert resp["bezug_kwh"] == 15.5 and resp["einspeisung_kwh"] == 100.0
+        assert "Statistik-Sprung" in resp["hinweise"][0]
+        await hass.async_block_till_done()
+        assert hass.states.get("sensor.strom_stromkosten_heute").attributes["bezug_kwh"] == 5.5
+
+    assert await hass.config_entries.async_unload(entry.entry_id)

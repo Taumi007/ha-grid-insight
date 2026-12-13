@@ -21,3 +21,4 @@ CONF_FEED_IN_CONTRACTS = "feed_in_contracts"
 DEFAULT_GRID = "vorarlberg_ne7"
 
 SERVICE_CALCULATE = "rechnung_berechnen"
+SERVICE_BACKFILL = "statistik_nachladen"

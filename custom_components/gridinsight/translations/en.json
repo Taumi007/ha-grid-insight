@@ -164,6 +164,20 @@
           "description": "Letzter Tag (inklusive)"
         }
       }
+    },
+    "statistik_nachladen": {
+      "name": "Kosten aus Statistik neu aufbauen",
+      "description": "Baut die Kostenzähler (Tag, Monat, Jahr, Gesamt) aus der Langzeitstatistik der Zähler neu auf, z. B. nach einer Tarifänderung. Standard: ab 1.1. des laufenden Jahres.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "GridInsight-Eintrag"
+        },
+        "ab": {
+          "name": "Ab",
+          "description": "Erster Tag (Standard: 1.1. dieses Jahres)"
+        }
+      }
     }
   }
 }

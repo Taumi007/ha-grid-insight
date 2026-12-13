@@ -70,6 +70,15 @@ und anpassen.
   ist erst im Folgemonat bekannt und wird bis dahin mit dem Vormonat geschätzt
   (Attribut `geschaetzt`).
 
+## Bisherige Kosten aus der Statistik
+
+Beim ersten Start baut GridInsight die Kosten seit 1.1. des laufenden Jahres aus
+der Langzeitstatistik der Zähler auf (Stundenwerte, die laufende Stunde aus den
+5-Minuten-Werten). Danach zählt es live weiter. Nach einer Tarifänderung, die
+auch in die Vergangenheit wirkt, mit der Aktion `gridinsight.statistik_nachladen`
+(optional `ab`) neu aufbauen. Sprünge in der Statistik (z. B. eine auf 0
+zurückgesetzte Summe) werden übersprungen und gemeldet.
+
 ## Rechnung nachrechnen
 
 **In HA:** Aktion `gridinsight.rechnung_berechnen` (von/bis). Sie rechnet aus der

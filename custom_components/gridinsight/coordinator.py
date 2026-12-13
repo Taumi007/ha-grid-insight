@@ -63,6 +63,54 @@ PERIODS = ("day", "month", "year")
 MAX_STEP_KWH = 200.0
 
 
+async def async_read_statistics(
+    hass: HomeAssistant, entities: dict[str, str], start: datetime, end: datetime, period: str = "hour"
+) -> tuple[dict[str, list[tuple[datetime, float]]], list[str]]:
+    """Mengen je Zeitraum aus der Langzeitstatistik (kind -> [(Start, kWh)]).
+
+    Sprünge der Statistik (negativ oder > MAX_STEP_KWH, z. B. zurückgesetzte
+    "sum") werden verworfen und als Hinweis zurückgegeben.
+    """
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.statistics import statistics_during_period
+
+    ids = {e for e in entities.values() if e}
+    result: dict[str, list[tuple[datetime, float]]] = {k: [] for k in entities}
+    skipped: list[str] = []
+    if not ids or end <= start:
+        return result, skipped
+    stats = await get_instance(hass).async_add_executor_job(
+        statistics_during_period, hass, start, end, ids, period, None, {"change"}
+    )
+    for kind, entity in entities.items():
+        if not entity:
+            continue
+        for row in stats.get(entity, []):
+            ts = row["start"]
+            when = datetime.fromtimestamp(ts, TZ) if isinstance(ts, (int, float)) else ts.astimezone(TZ)
+            change = float(row.get("change") or 0.0)
+            if not 0.0 <= change <= MAX_STEP_KWH:
+                skipped.append(f"{entity} {when:%d.%m.%Y %H:%M}: {change:.3f} kWh ignoriert (Statistik-Sprung)")
+                continue
+            if change:
+                result[kind].append((when, change))
+    return result, skipped
+
+
+class HourlyMarket:
+    """Für Stundenwerte: Mittelwert der vier Viertelstunden-Spotpreise."""
+
+    def __init__(self, market: MarketCache) -> None:
+        self._m = market
+
+    def spot(self, when: datetime):
+        prices = [p for _, p in self._m.spot_range(when, when + timedelta(hours=1))]
+        return sum(prices) / len(prices) if prices else self._m.spot(when)
+
+    def index(self, kind, product, month):
+        return self._m.index(kind, product, month)
+
+
 def period_key(period: str, local: datetime) -> str:
     if period == "day":
         return local.date().isoformat()
@@ -133,7 +181,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_setup(self) -> None:
         stored = await self._store.async_load()
         if stored:
-            self._state.update({k: v for k, v in stored.items() if k in ("last", "acc")})
+            self._state.update({k: v for k, v in stored.items() if k in ("last", "acc", "backfilled")})
             self.market.load_dict(stored.get("market"))
         tracked = [e for e in (self.opts.get(CONF_IMPORT_SENSOR), self.opts.get(CONF_EXPORT_SENSOR)) if e]
         self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._on_energy_change))
@@ -144,6 +192,63 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for kind, entity in (("import", self.opts.get(CONF_IMPORT_SENSOR)), ("export", self.opts.get(CONF_EXPORT_SENSOR))):
             if entity:
                 self._handle_reading(kind, self.hass.states.get(entity))
+
+    @property
+    def needs_backfill(self) -> bool:
+        return not self._state.get("backfilled")
+
+    async def async_backfill(self, start: datetime | None = None) -> dict[str, Any]:
+        """Kostenzähler (Tag/Monat/Jahr/Gesamt) aus der Langzeitstatistik neu aufbauen.
+
+        Standard: ab 1.1. des laufenden Jahres.  Ganze Stunden aus der
+        Stundenstatistik, die laufende Stunde aus der 5-Minuten-Statistik;
+        danach zählt die Integration live weiter.
+        """
+        now = dt_util.now().astimezone(TZ)
+        start = (start or datetime(now.year, 1, 1, tzinfo=TZ)).astimezone(TZ)
+        hour = now.replace(minute=0, second=0, microsecond=0)
+        five = now.replace(minute=now.minute - now.minute % 5, second=0, microsecond=0)
+        entities = {"import": self.opts.get(CONF_IMPORT_SENSOR), "export": self.opts.get(CONF_EXPORT_SENSOR)}
+        hourly, skipped = await async_read_statistics(self.hass, entities, start, hour, "hour")
+        recent, skipped2 = await async_read_statistics(self.hass, entities, hour, five, "5minute")
+
+        if self._uses("supply", "spot") or self._uses("feed_in", "spot"):
+            day = start.date()
+            while day <= now.date():
+                chunk_end = min(day + timedelta(days=30), now.date())
+                try:
+                    await self.fetch_spot(day, chunk_end)
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Spotpreise %s–%s nicht ladbar: %s", day, chunk_end, err)
+                day = chunk_end + timedelta(days=1)
+
+        self._state["acc"] = {"import": {}, "export": {}}
+        booked = {"import": 0.0, "export": 0.0}
+        for kind in ("import", "export"):
+            if kind == "export" and not self.feed_in_contracts:
+                continue
+            for when, kwh in hourly[kind]:
+                self._book(kind, kwh, when, hourly_market=True)
+                booked[kind] += kwh
+            for when, kwh in recent[kind]:
+                self._book(kind, kwh, when)
+                booked[kind] += kwh
+        # Live weiterzählen ab dem aktuellen Zählerstand (Rest seit dem
+        # letzten 5-Minuten-Block geht verloren: wenige Wh).
+        for kind, entity in entities.items():
+            if entity and (value := self._to_kwh(self.hass.states.get(entity))) is not None:
+                self._state["last"][kind] = value
+        self._state["backfilled"] = now.isoformat()
+        await self._store.async_save(self._store_data())
+        self.async_set_updated_data(self._snapshot())
+        result = {
+            "ab": start.isoformat(),
+            "bezug_kwh": round(booked["import"], 3),
+            "einspeisung_kwh": round(booked["export"], 3),
+            "hinweise": skipped + skipped2,
+        }
+        _LOGGER.info("GridInsight: Statistik nachgeladen: %s", result)
+        return result
 
     async def async_shutdown(self) -> None:
         for unsub in self._unsubs:
@@ -203,20 +308,21 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._book(kind, delta, dt_util.now())
         return True
 
-    def _book(self, kind: str, kwh: float, when: datetime) -> None:
+    def _book(self, kind: str, kwh: float, when: datetime, hourly_market: bool = False) -> None:
         local = when.astimezone(TZ)
         accs = self._state["acc"][kind]
+        market = HourlyMarket(self.market) if hourly_market else self.market
         try:
             if kind == "import":
                 price = supply_price(
-                    self.db, when, self.supply_contracts, self.settings, self.market, allow_missing_energy=True
+                    self.db, when, self.supply_contracts, self.settings, market, allow_missing_energy=True
                 )
-                if price.energy_missing:
+                if price.energy_missing and not hourly_market:
                     _LOGGER.warning("Energiepreis fehlt (%s) – nur Netz/Abgaben gebucht", price.energy_missing)
                 comps = {k: kwh * v / 100 for k, v in price.components().items()}
                 gross = price.gross(sum(comps.values()))
             else:
-                fp = feed_in_price(self.db, when, self.feed_in_contracts, self.supply_contracts, self.market)
+                fp = feed_in_price(self.db, when, self.feed_in_contracts, self.supply_contracts, market)
                 comps = {"verguetung": kwh * fp.price / 100}
                 gross = comps["verguetung"]
         except PriceUnavailable as err:
