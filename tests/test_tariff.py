@@ -156,7 +156,8 @@ def test_invoice_year(db):
     assert inv.import_kwh == 300
     expected_var = 100 * (8.40 + 0.70 + 3.97 + 0.393 + 0.62 + 0.1) / 100 + 200 * (9.40 + 0.70 + 4.96 + 0.393 + 0.62 + 0.1) / 100
     expected_fix = (36 + 54 + 3.796 + 19.02 + 19.2) * 31 / 365
-    assert round(inv.net, 4) == round(expected_var + expected_fix, 4)
+    assert sum(l.net for l in inv.lines) == pytest.approx(expected_var + expected_fix)
+    assert inv.net == pytest.approx(expected_var + expected_fix, abs=0.05)
 
 
 def test_parse_flex_page():
@@ -167,3 +168,21 @@ def test_parse_flex_page():
 def test_parse_pv_flex_page():
     values = parse_pv_flex_tariffs((FIX / "pv-einspeisetarif-flex.html").read_text(encoding="utf-8"))
     assert values["2025-12"] == 10.66 and values["2026-11"] == 24.63 and len(values) == 12
+
+
+def test_real_invoice_june_2026_tagnacht(db):
+    """Reale vkw/Vorarlberg-Netz-Rechnung Juni 2026, Strom TagNacht Öko+,
+    565 kWh, davon ~33,3 kWh im Sommer-Niedertarif (SNAP, 10–16 Uhr).
+    Rechnung: Energie 61,63 / Netz 35,93 / Abgaben 5,94 / netto 103,50 /
+    USt 8,37 (von 41,87) + 12,33 (von 61,63) / brutto 124,20."""
+    c = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
+    imports = []
+    for day in range(1, 31):
+        imports.append((t(2026, 6, day, 12), 33.3 / 30))
+        imports.append((t(2026, 6, day, 20), 531.7 / 30))
+    inv = calculate_period(db, t(2026, 6, 1), t(2026, 7, 1), imports, c, S)
+    assert inv.groups == {"Energie": 61.63, "Netz": 35.93, "Abgaben": 5.94}
+    assert inv.vat_bases == {"Energie": 61.63, "Netz": 41.87}
+    assert inv.net == 103.50
+    assert inv.vat == 20.70
+    assert inv.gross == 124.20

@@ -14,6 +14,7 @@ import copy
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Iterable, Protocol
 from zoneinfo import ZoneInfo
@@ -543,6 +544,11 @@ def fixed_costs_between(
 # Abrechnung eines Zeitraums (Rechnungsvergleich)
 # ---------------------------------------------------------------------------
 
+def cent(value: float) -> float:
+    """Kaufmännisch auf Cent runden (0,005 -> 0,01), robust gegen Float-Fehler."""
+    return float(Decimal(repr(round(value, 6))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 @dataclass
 class InvoiceLine:
     group: str          # Energie / Netz / Abgaben
@@ -565,17 +571,39 @@ class Invoice:
     feed_in_lines: list[InvoiceLine] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
+    # Rechnungslogik wie bei vkw / Vorarlberg Netz: jede Position wird
+    # kaufmännisch auf Cent gerundet und zu Gruppen (Energie, Netz, Abgaben)
+    # summiert, die USt getrennt für Energie
+    # (Lieferant) und Netz + Abgaben (Netzbetreiber) berechnet und gerundet.
+    # Nachgeprüft an einer realen Juni-2026-Rechnung (auf den Cent genau).
+    VAT_SECTIONS = {"Energie": "Energie", "Netz": "Netz", "Abgaben": "Netz"}
+
+    @property
+    def groups(self) -> dict[str, float]:
+        sums: dict[str, float] = {}
+        for line in self.lines:
+            sums[line.group] = sums.get(line.group, 0.0) + cent(line.net)
+        return {g: round(v, 2) for g, v in sums.items()}
+
+    @property
+    def vat_bases(self) -> dict[str, float]:
+        bases: dict[str, float] = {}
+        for group, value in self.groups.items():
+            section = self.VAT_SECTIONS.get(group, group)
+            bases[section] = round(bases.get(section, 0.0) + value, 2)
+        return bases
+
     @property
     def net(self) -> float:
-        return sum(line.net for line in self.lines)
+        return round(sum(self.groups.values()), 2)
 
     @property
     def vat(self) -> float:
-        return self.net * self.vat_rate
+        return round(sum(cent(b * self.vat_rate) for b in self.vat_bases.values()), 2)
 
     @property
     def gross(self) -> float:
-        return self.net + self.vat
+        return round(self.net + self.vat, 2)
 
     def as_dict(self) -> dict:
         return {
@@ -594,6 +622,8 @@ class Invoice:
                 }
                 for l in self.lines
             ],
+            "gruppen_eur": self.groups,
+            "ust_basis_eur": self.vat_bases,
             "netto_eur": round(self.net, 2),
             "ust_eur": round(self.vat, 2),
             "brutto_eur": round(self.gross, 2),

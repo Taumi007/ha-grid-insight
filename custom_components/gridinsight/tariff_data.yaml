@@ -87,6 +87,49 @@ supply_products:
         base_fee_year: 37.20
         markup: 1.24
 
+  # --- Bestandsprodukte (nicht mehr neu abschließbar) -----------------------
+  # Quelle: vkw Produktblatt "Strom Einfach / TagNacht / Wärme", gültig ab
+  # 1.4.2026.  Seit 1.4.2026 sind Tag- und Nachtpreis nach Rabatt identisch
+  # (TagNacht: Tag 17,90 - 8,00, Nacht 15,75 - 5,85 = 9,90 ct netto), daher
+  # als Einheitspreis modelliert.  Preise vor dem 1.4.2026 sind nicht
+  # hinterlegt -> bei Bedarf in gridinsight_tarife.yaml ergänzen.
+  # Nachgerechnet gegen eine reale Juni-2026-Rechnung (TagNacht Öko+).
+  strom_tagnacht:
+    name: "vkw Strom TagNacht (Bestandsprodukt)"
+    type: fixed
+    versions:
+      - from: 2026-04-01
+        base_fee_year: 21.00
+        energy: 17.90
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -8.00
+            until: 2027-03-31
+
+  strom_einfach:
+    name: "vkw Strom Einfach (Bestandsprodukt)"
+    type: fixed
+    versions:
+      - from: 2026-04-01
+        base_fee_year: 21.00
+        energy: 17.20
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -7.30
+            until: 2027-03-31
+
+  strom_waerme:
+    name: "vkw Strom Wärme (Bestandsprodukt, eigener Zähler)"
+    type: fixed
+    versions:
+      - from: 2026-04-01
+        base_fee_year: 10.50
+        energy: 16.25
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -6.35
+            until: 2027-03-31
+
 # Zusatzoptionen
 options:
   oeko_plus:

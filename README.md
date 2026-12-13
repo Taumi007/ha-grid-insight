@@ -11,6 +11,7 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **Strom Duo** | 12,20 ct Normaltarif · 11,20 ct red. Sommertarif (1.4.–30.9., 10–16 Uhr) · Sonderrabatt −2,80 ct bis 31.3.2027 | 36,00 €/a |
 | **Strom Flex** | Phelix-AT Base Month (Ø 1.–15. Vormonat) × 1,1 + Aufschlag 1,20 ct (ab 1.6.2027: 1,24 ct) | 36,00 €/a (ab 1.6.2027: 37,20 €) |
 | **Strom Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) + 1,24 ct | 37,20 €/a |
+| **Strom TagNacht / Einfach / Wärme** (Bestand, ab 1.4.2026) | 17,90 / 17,20 / 16,25 ct − Sonderrabatt 8,00 / 7,30 / 6,35 ct bis 31.3.2027 (= jeweils 9,90 ct) | 21,00 / 21,00 / 10,50 €/a |
 | **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
 | **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
@@ -81,7 +82,13 @@ python3 tools/rechnung.py --von 2026-04-01 --bis 2026-09-30 \
 ```
 
 Mehrere `--vertrag` für Tarifwechsel; `--csv` für ¼-h-Werte, `--json` für
-maschinenlesbare Ausgabe.
+maschinenlesbare Ausgabe. `--kwh` ist die Menge im Normaltarif, `--kwh-sommer`
+die im Sommer-Niedertarif (10–16 Uhr, April–September).
+
+Gerundet wird wie auf der Rechnung: jede Position kaufmännisch auf den Cent,
+die USt getrennt für Energie (Lieferant) und Netz + Abgaben (Netzbetreiber).
+Eine echte Rechnung (Juni 2026, TagNacht Öko+) stimmt damit auf den Cent:
+Energie 61,63 · Netz 35,93 · Abgaben 5,94 · brutto 124,20 €.
 
 ## Offene Punkte
 

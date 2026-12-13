@@ -170,7 +170,10 @@ def main() -> None:
         rate = f"{line.rate:.4f}" if line.rate is not None else ""
         print(f"{'':10}{line.label:62}{line.quantity:>10,.3f} {line.unit:<4}{rate:>9} {unit[:6]:<6}{line.net:>9.2f}")
     print(f"{'':10}{'Summe netto':>88}{invoice.net:>11.2f}")
-    print(f"{'':10}{f'USt {invoice.vat_rate:.0%}':>88}{invoice.vat:>11.2f}")
+    print(f"{'':10}{'  ' + ' / '.join(f'{g} {v:.2f}' for g, v in invoice.groups.items()):>88}")
+    for section, base in invoice.vat_bases.items():
+        label = f"USt {invoice.vat_rate:.0%} von {base:.2f} ({section})"
+        print(f"{'':10}{label:>88}{base * invoice.vat_rate:>11.2f}")
     print(f"{'':10}{'Summe brutto':>88}{invoice.gross:>11.2f}")
     if invoice.feed_in_lines:
         print("Einspeisung")

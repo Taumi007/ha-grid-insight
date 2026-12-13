@@ -4,7 +4,7 @@
   "after_dependencies": ["recorder"],
   "codeowners": [],
   "config_flow": true,
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/Taumi007/ha-grid-insight",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [],
