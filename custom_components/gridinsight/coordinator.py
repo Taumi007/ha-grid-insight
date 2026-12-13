@@ -35,6 +35,8 @@ from .const import (
     DOMAIN,
 )
 from .invoices import normalize as normalize_invoice
+from .prices import apply as apply_prices
+from .prices import normalize as normalize_price
 from .market import (
     ENERGY_CHARTS_URL,
     VKW_FLEX_URL,
@@ -73,6 +75,10 @@ def _add_months(d: date, n: int) -> date:
 
 STORE_VERSION = 1
 INVOICE_STORE_VERSION = 1
+
+
+def price_store_key(entry_id: str) -> str:
+    return f"{DOMAIN}.{entry_id}.preise"
 
 
 def invoice_store_key(entry_id: str) -> str:
@@ -174,6 +180,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name=DOMAIN,
             update_interval=timedelta(minutes=1),
         )
+        self.base_db = db
         self.db = db
         self.opts = dict(entry.options)
         self.settings = settings_from_options(self.opts)
@@ -187,6 +194,8 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._invoice_store: Store = Store(hass, INVOICE_STORE_VERSION, invoice_store_key(entry.entry_id))
         self.invoices: list[dict[str, Any]] = []
+        self._price_store: Store = Store(hass, INVOICE_STORE_VERSION, price_store_key(entry.entry_id))
+        self.prices: list[dict[str, Any]] = []
         self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
         self._fetched: dict[str, datetime] = {}
         self._unsubs: list = []
@@ -225,7 +234,35 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._invoice_store.async_save({"rechnungen": self.invoices})
         return True
 
+    def _apply_prices(self) -> None:
+        """Eigene Preisänderungen über die Tarifdaten legen; Zwischenergebnisse verwerfen."""
+        self.db = TariffDB(apply_prices(self.base_db.data, self.prices)) if self.prices else self.base_db
+        self.panel_cache.clear()
+
+    async def async_save_price(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Preisänderung anlegen/ersetzen. PriceError bei ungültiger Eingabe."""
+        entry = normalize_price(data, self.base_db)
+        self.prices = sorted([p for p in self.prices if p["id"] != entry["id"]] + [entry], key=lambda p: (p["from"], p["product"]))
+        await self._price_store.async_save({"preise": self.prices})
+        self._apply_prices()
+        await self.async_request_refresh()
+        return entry
+
+    async def async_delete_price(self, price_id: str) -> bool:
+        before = len(self.prices)
+        self.prices = [p for p in self.prices if p["id"] != price_id]
+        if len(self.prices) == before:
+            return False
+        await self._price_store.async_save({"preise": self.prices})
+        self._apply_prices()
+        await self.async_request_refresh()
+        return True
+
     async def async_setup(self) -> None:
+        stored_prices = await self._price_store.async_load()
+        self.prices = list((stored_prices or {}).get("preise", []))
+        if self.prices:
+            self._apply_prices()
         stored_invoices = await self._invoice_store.async_load()
         self.invoices = list((stored_invoices or {}).get("rechnungen", []))
         stored = await self._store.async_load()

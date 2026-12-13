@@ -22,6 +22,29 @@ export class InvoicesView {
     this.error = null;
     this.busy = false;
     this.open = new Set(); // aufgeklappte Rechnungen
+    this.filterArt = "alle"; // alle | bezug | einspeisung
+    this.filterTarif = ""; // "" = alle Tarife
+  }
+
+  filtered(list) {
+    return list.filter((r) => (this.filterArt === "alle" || r.art === this.filterArt)
+      && (!this.filterTarif || (r.tarife ?? []).includes(this.filterTarif)));
+  }
+
+  filterBar(list) {
+    const arts = [["alle", "Alle"], ["bezug", "Bezug"], ["einspeisung", "Einspeisung"]];
+    const pool = list.filter((r) => this.filterArt === "alle" || r.art === this.filterArt);
+    const tarife = [...new Set(pool.flatMap((r) => r.tarife ?? []))];
+    if (this.filterTarif && !tarife.includes(this.filterTarif)) this.filterTarif = "";
+    const count = (art) => list.filter((r) => art === "alle" || r.art === art).length;
+    return h("div", { class: "row wrap inv-filter" },
+      h("div", { class: "toggle", role: "group", "aria-label": "Art" }, arts.map(([k, label]) => h("button", {
+        class: this.filterArt === k ? "on" : "", "aria-pressed": String(this.filterArt === k),
+        onclick: () => { this.filterArt = k; this.p.renderView(); },
+      }, `${label} ${count(k)}`))),
+      tarife.length > 1 ? h("select", { "aria-label": "Tarif", onchange: (e) => { this.filterTarif = e.target.value; this.p.renderView(); } },
+        h("option", { value: "", selected: !this.filterTarif }, "Alle Tarife"),
+        tarife.map((t) => h("option", { value: t, selected: t === this.filterTarif }, `${t} (${pool.filter((r) => (r.tarife ?? []).includes(t)).length})`))) : null);
   }
 
   async load() {
@@ -96,10 +119,11 @@ export class InvoicesView {
       wrap.append(h("div", { class: "panel" }, h("p", { class: "muted" }, `Fehler: ${d.error}`)));
       return wrap;
     }
-    const list = d.rechnungen;
-    if (list.length) wrap.append(this.tiles(list));
+    const all = d.rechnungen;
+    const list = this.filtered(all);
+    if (all.length) wrap.append(this.tiles(list));
     if (this.form) wrap.append(h("div", { class: "grid" }, this.formPanel()));
-    wrap.append(h("div", { class: "grid" }, this.listPanel(list)));
+    wrap.append(h("div", { class: "grid" }, this.listPanel(list, all)));
     if (d.notes?.length) wrap.append(this.p.notes(d.notes));
     return wrap;
   }
@@ -125,13 +149,18 @@ export class InvoicesView {
     );
   }
 
-  listPanel(list) {
+  listPanel(list, all = list) {
     const box = h("div", { class: "panel span-all" });
     box.append(h("div", { class: "panel-head" },
       h("div", {},
         h("h2", {}, "Rechnungen"),
         h("div", { class: "sub" }, "Abweichung = Rechnung − berechnet, brutto. „Mit Rechnungsmengen“ prüft die Tarife, „aus dem Zähler“ zusätzlich die gemessene Menge.")),
       this.form ? null : h("button", { class: "chip active", onclick: () => this.startForm() }, icon(MDI.plus, 16), "Rechnung erfassen")));
+    if (all.length) box.append(this.filterBar(all));
+    if (all.length && !list.length) {
+      box.append(h("p", { class: "muted" }, "Keine Rechnung passt zum Filter."));
+      return box;
+    }
     if (!list.length) {
       box.append(h("p", { class: "muted" }, "Noch keine Rechnungen erfasst. Tragen Sie Zeitraum, Menge und Betrag einer Strom- oder Einspeiserechnung ein – GridInsight rechnet sie mit den hinterlegten Tarifen nach."));
       return box;
@@ -160,7 +189,8 @@ export class InvoicesView {
         h("td", { class: "left" }, h("div", { class: "inv-name" },
           h("span", {}, r.bezeichnung || (r.art === "bezug" ? "Strombezug" : "Einspeisung")),
           r.art === "einspeisung" ? h("span", { class: "badge" }, "Gutschrift") : null,
-          v.hinweise.length ? h("span", { title: v.hinweise.join("\n") }, icon(MDI.alert, 13)) : null)),
+          v.hinweise.length ? h("span", { title: v.hinweise.join("\n") }, icon(MDI.alert, 13)) : null),
+          r.tarife?.length ? h("div", { class: "muted small" }, r.tarife.join(" → ")) : null),
         h("td", {}, r.kwh === null ? "–" : num(r.kwh, 0)),
         h("td", {}, v.gemessen_kwh ? num(v.gemessen_kwh, 0) : "–"),
         h("td", {}, h("b", {}, num(r.brutto))),

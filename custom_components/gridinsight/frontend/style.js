@@ -108,6 +108,12 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 16px 24px 24px; overscro
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--gi-sub); font-size: 12px; margin-top: 8px; }
 .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+.legend button.toggle-item { font: inherit; color: var(--gi-text); background: none; border: 1px solid transparent; border-radius: 12px; padding: 2px 8px 2px 6px; cursor: pointer; }
+.legend button.toggle-item:hover { background: var(--gi-hover); }
+.legend button.toggle-item.off { color: var(--gi-sub); text-decoration: line-through; }
+.legend button.toggle-item.off .key { background: transparent !important; outline: 1.5px solid var(--gi-sub); outline-offset: -1.5px; }
+.inv-filter { gap: 8px; margin-bottom: 12px; }
+.inv-filter select { height: 32px; border-radius: 16px; }
 
 /* SVG-Diagramme */
 .chart { position: relative; width: 100%; }

@@ -70,13 +70,25 @@ Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
   Zusammensetzung des Preises (Energie, Netz, Abgaben, USt), Fixkosten,
   Einspeise-Staffel mit Jahresmenge und Preisverlauf heute/morgen.
 * **Monate** – Kosten je Monat nach Gruppen und Einspeisevergütung, aus der
-  Langzeitstatistik mit den hinterlegten Tarifen nachgerechnet, plus Tabelle.
-  Monate ohne hinterlegten Liefertarif sind mit `*` markiert (nur Netz und
-  Abgaben).
-* **Tarife** – Vertragsverlauf mit Stichtagen, Vergleich aller vkw-Tarife mit
-  dem eigenen Verbrauch (fehlende Börsenmonate werden hochgerechnet und
-  gekennzeichnet) und die heutigen Preise je Tarifmodell.
-* **Rechnungen** – eigene Strom- und Einspeiserechnungen erfassen. Einzutragen
+  Langzeitstatistik mit den hinterlegten Tarifen nachgerechnet, plus Tabelle
+  (6 Monate bis 5 Jahre). Die Gruppen (Energie, Netz, Abgaben, Grundpreise)
+  lassen sich per Klick in der Legende aus- und einblenden; „ct je kWh“ zeigt
+  die Kosten je bezogener kWh, also die Preisentwicklung unabhängig von der
+  Menge. Darunter die **Bilanz** je Monat: Stromkosten nach Zuschuss minus
+  Einspeisevergütung. Monate ohne hinterlegten Liefertarif sind mit `*`
+  markiert (nur Netz und Abgaben).
+* **Verbrauch** – Bezug bzw. Einspeisung in kWh ohne Preise: je Monat eine
+  Säule pro Jahr (Jahresvergleich), Verlauf aller Monate, Jahre als Tabelle.
+  Monate mit weniger als 80 % der Stundenwerte werden als Datenlücke markiert.
+* **Tarife** – Vertragsverlauf mit Stichtagen, **eigene Preisänderungen**,
+  Vergleich aller vkw-Tarife mit dem eigenen Verbrauch (fehlende Börsenmonate
+  werden hochgerechnet und gekennzeichnet) und die heutigen Preise je
+  Tarifmodell. Eine Preisänderung gilt ab einem Stichtag für einen Tarif mit
+  festen Preisen (Arbeitspreis, Nachtstrom, Grundpreis, Rabatt/Bonus mit
+  Enddatum); nicht eingetragene Werte werden von den bisherigen Preisen
+  übernommen. Gespeichert in `.storage/gridinsight.<entry>.preise`.
+* **Rechnungen** – eigene Strom- und Einspeiserechnungen erfassen, filterbar
+  nach Bezug/Einspeisung und nach Tarif. Einzutragen
   sind Zeitraum, kWh (optional Tag/Nacht), Betrag brutto und optional die
   Netto-Summen je Gruppe. Jede Rechnung wird zweimal nachgerechnet:
   * **mit Rechnungsmengen:** prüft die hinterlegten Tarife. Das geht auch für
@@ -90,9 +102,10 @@ Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
   entfernt.
 
 Das Panel spricht über die WebSocket-Befehle `gridinsight/overview`,
-`gridinsight/price_curve`, `gridinsight/months`, `gridinsight/compare`,
-`gridinsight/invoices`, `gridinsight/invoice/save` und
-`gridinsight/invoice/delete`. Die beiden letzten erfordern Admin-Rechte.
+`gridinsight/price_curve`, `gridinsight/months`, `gridinsight/consumption`,
+`gridinsight/compare`, `gridinsight/invoices`, `gridinsight/invoice/save`,
+`gridinsight/invoice/delete`, `gridinsight/prices`, `gridinsight/price/save`
+und `gridinsight/price/delete`. Speichern und Löschen erfordern Admin-Rechte.
 
 ## Installation
 

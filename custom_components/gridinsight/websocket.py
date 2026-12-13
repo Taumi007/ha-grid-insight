@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_EXPORT_SENSOR, CONF_IMPORT_SENSOR, DOMAIN
 from .coordinator import GridInsightCoordinator, HourlyMarket, async_read_statistics
 from .invoices import InvoiceError, compare_invoice, period_bounds
+from .prices import PriceError, editable_products
 from .tariff import (
     TZ,
     Contract,
@@ -41,7 +42,8 @@ CACHE_TTL = timedelta(minutes=10)
 
 def async_register_commands(hass: HomeAssistant) -> None:
     for cmd in (ws_entries, ws_overview, ws_price_curve, ws_months, ws_compare,
-                ws_invoices, ws_invoice_save, ws_invoice_delete):
+                ws_consumption, ws_invoices, ws_invoice_save, ws_invoice_delete,
+                ws_prices, ws_price_save, ws_price_delete):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -64,6 +66,21 @@ def _contract(db, c: Contract | None, kind: str) -> dict | None:
     p = products.get(c.product, {})
     return {"from": c.start.isoformat(), "product": c.product, "name": p.get("name", c.product),
             "type": p.get("type"), "oeko_plus": c.oeko_plus}
+
+
+def _tariffs_in(db, contracts: list[Contract], von: date, bis: date, kind: str) -> list[str]:
+    """Namen der Verträge, die im Zeitraum [von, bis] gelten (in zeitlicher Folge)."""
+    ordered = sorted(contracts, key=lambda c: c.start)
+    active = [c for i, c in enumerate(ordered)
+              if c.start <= bis and (i + 1 == len(ordered) or ordered[i + 1].start > von)]
+    names: list[str] = []
+    for c in active:
+        name = (_contract(db, c, kind) or {}).get("name", c.product)
+        if c.oeko_plus and "Öko" not in name:
+            name += " Öko+"
+        if name not in names:
+            names.append(name)
+    return names
 
 
 def _price_parts(price) -> dict[str, float]:
@@ -367,8 +384,9 @@ async def months(hass: HomeAssistant, coordinator: GridInsightCoordinator, count
             result.append({
                 "month": f"{m0.year:04d}-{m0.month:02d}",
                 "partial": e < datetime.combine(m1, time.min, TZ),
-                "import_kwh": round(inv.import_kwh, 1),
-                "export_kwh": round(inv.export_kwh, 1),
+                # gemessene Mengen, auch wenn für den Monat kein Tarif hinterlegt ist
+                "import_kwh": round(sum(k for _, k in imp), 1),
+                "export_kwh": round(sum(k for _, k in exp), 1),
                 "costs": parts,
                 "total": total,
                 "avg_ct": round(total / inv.import_kwh * 100, 2) if inv.import_kwh >= 1 else None,
@@ -384,7 +402,7 @@ async def months(hass: HomeAssistant, coordinator: GridInsightCoordinator, count
 
 @websocket_api.websocket_command(
     {vol.Required("type"): "gridinsight/months", vol.Optional("entry_id"): str,
-     vol.Optional("count", default=12): vol.All(int, vol.Range(min=1, max=36))}
+     vol.Optional("count", default=12): vol.All(int, vol.Range(min=1, max=120))}
 )
 @websocket_api.async_response
 async def ws_months(hass: HomeAssistant, connection, msg) -> None:
@@ -519,13 +537,49 @@ async def invoices(hass: HomeAssistant, coordinator: GridInsightCoordinator) -> 
                 coordinator.db, inv, rows["import"], rows["export"], coordinator.supply_contracts,
                 coordinator.feed_in_contracts, coordinator.settings, hourly, before,
             )
-            out.append({**inv, "vergleich": res})
+            kind = "supply" if inv["art"] == "bezug" else "feed_in"
+            contracts = coordinator.supply_contracts if kind == "supply" else coordinator.feed_in_contracts
+            tarife = _tariffs_in(coordinator.db, list(contracts), date.fromisoformat(inv["von"]), date.fromisoformat(inv["bis"]), kind)
+            out.append({**inv, "tarife": tarife, "vergleich": res})
         out.sort(key=lambda i: (i["von"], i["art"]), reverse=True)
         return out
 
     data = await hass.async_add_executor_job(compute)
     result = {"rechnungen": data, "notes": notes + spot_notes}
     return result if spot_notes else _store(coordinator, key, result)
+
+
+async def consumption(hass: HomeAssistant, coordinator: GridInsightCoordinator) -> dict[str, Any]:
+    """Bezug und Einspeisung je Monat aus der gesamten Langzeitstatistik (ohne Preise)."""
+    now = dt_util.now().astimezone(TZ)
+    key = ("consumption", now.strftime("%Y-%m-%d %H"))
+    if (hit := _cached(coordinator, key)) is not None:
+        return hit
+    rows, notes = await _history(hass, coordinator, datetime(now.year - 10, 1, 1, tzinfo=TZ), now)
+    months: dict[str, dict[str, float]] = {}
+    for kind in ("import", "export"):
+        for t, k in rows[kind]:
+            m = months.setdefault(f"{t.year:04d}-{t.month:02d}", {"import_kwh": 0.0, "export_kwh": 0.0, "hours": 0})
+            m[f"{kind}_kwh"] += k
+            if kind == "import":
+                m["hours"] += 1
+    current = f"{now.year:04d}-{now.month:02d}"
+    data = [
+        {"month": key_, "import_kwh": round(v["import_kwh"], 1), "export_kwh": round(v["export_kwh"], 1),
+         "hours": v["hours"], "partial": key_ == current}
+        for key_, v in sorted(months.items())
+    ]
+    return _store(coordinator, key, {"months": data, "has_export": bool(coordinator.opts.get(CONF_EXPORT_SENSOR)), "notes": notes})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "gridinsight/consumption", vol.Optional("entry_id"): str})
+@websocket_api.async_response
+async def ws_consumption(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    connection.send_result(msg["id"], await consumption(hass, coordinator))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "gridinsight/invoices", vol.Optional("entry_id"): str})
@@ -570,3 +624,81 @@ async def ws_invoice_delete(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "not_found", "Rechnung nicht gefunden")
         return
     connection.send_result(msg["id"], {"geloescht": msg["rechnung_id"]})
+
+
+# ---------------------------------------------------------------------------
+# Eigene Preisänderungen
+# ---------------------------------------------------------------------------
+
+def prices(coordinator: GridInsightCoordinator) -> dict[str, Any]:
+    """Erfasste Preisänderungen und die Tarife, deren Preise sich ändern lassen."""
+    today = dt_util.now().astimezone(TZ).date()
+    in_use = {("supply", c.product) for c in coordinator.supply_contracts} | {("feed_in", c.product) for c in coordinator.feed_in_contracts}
+    products = []
+    for kind in ("supply", "feed_in"):
+        for key, pdef in editable_products(coordinator.db, kind).items():
+            versions = pdef.get("versions", [])
+            current = coordinator.db.version_at(versions, today) or (versions[-1] if versions else {})
+            adj = (current.get("adjustments") or [{}])[0] if current.get("adjustments") else {}
+            products.append({
+                "art": kind, "product": key, "name": pdef.get("name", key), "in_use": (kind, key) in in_use,
+                "has_night": bool(pdef.get("day_window")) if kind == "supply" else False,
+                "current": {
+                    "from": str(current.get("from", "")),
+                    "energy": current.get("energy" if kind == "supply" else "price"),
+                    "energy_night": current.get("energy_night"),
+                    "base_fee_year": current.get("base_fee_year"),
+                    "rabatt": adj.get("value"), "rabatt_night": adj.get("value_night"),
+                    "rabatt_until": str(adj["until"]) if adj.get("until") else None,
+                    "tiers": bool(current.get("tiers")),
+                },
+                "versions": [str(v["from"]) for v in versions],
+            })
+    products.sort(key=lambda p: (not p["in_use"], p["art"] != "supply", p["name"]))
+    names = {(p["art"], p["product"]): p["name"] for p in products}
+    items = [{**e, "name": names.get((e["art"], e["product"]), e["product"])} for e in coordinator.prices]
+    return {"preise": sorted(items, key=lambda e: e["from"], reverse=True), "produkte": products}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "gridinsight/prices", vol.Optional("entry_id"): str})
+@websocket_api.callback
+def ws_prices(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    connection.send_result(msg["id"], prices(coordinator))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "gridinsight/price/save", vol.Optional("entry_id"): str, vol.Required("preis"): dict}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_price_save(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    try:
+        entry = await coordinator.async_save_price(msg["preis"])
+    except PriceError as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    connection.send_result(msg["id"], {"preis": entry})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "gridinsight/price/delete", vol.Optional("entry_id"): str, vol.Required("preis_id"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_price_delete(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    if not await coordinator.async_delete_price(msg["preis_id"]):
+        connection.send_error(msg["id"], "not_found", "Preisänderung nicht gefunden")
+        return
+    connection.send_result(msg["id"], {})

@@ -121,6 +121,124 @@ export function columnChart({ items, cats, height = 260, unit = "€", digits = 
 }
 
 /**
+ * Säulen mit Vorzeichen um eine Nulllinie (z. B. Bilanz Bezug − Einspeisung).
+ * items: [{ label, title, value, faded, extra }]
+ */
+export function signedChart({ items, height = 220, unit = "€", digits = 2, posColor, negColor, posLabel = "", negLabel = "", sumLabel = "Saldo" }) {
+  return responsive((box, width) => {
+    const pad = { l: 44, r: 8, t: 18, b: 26 };
+    const ih = height - pad.t - pad.b;
+    const iw = width - pad.l - pad.r;
+    const vals = items.map((it) => it.value || 0);
+    const hi = Math.max(0, ...vals);
+    const lo = Math.min(0, ...vals);
+    const span = niceTicks(Math.max(hi - lo, 0.01), 4);
+    const step = span[1] - span[0] || 1;
+    const top = Math.ceil(hi / step) * step;
+    const bot = Math.floor(lo / step) * step;
+    const ticks = [];
+    for (let t = bot; t <= top + step / 2; t += step) ticks.push(Math.round(t * 1e6) / 1e6);
+    const y = (v) => pad.t + ((top - v) / Math.max(top - bot, 0.01)) * ih;
+    const band = iw / Math.max(items.length, 1);
+    const bw = Math.min(24, band * 0.62);
+    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img" });
+    for (const t of ticks) {
+      root.append(svg("line", { class: t === 0 ? "baseline" : "gridline", x1: pad.l, x2: width - pad.r, y1: y(t), y2: y(t) }));
+      root.append(svg("text", { x: pad.l - 6, y: y(t) + 4, "text-anchor": "end" }, num(t, Math.abs(step) >= 10 || t === 0 ? 0 : 1)));
+    }
+    const hover = svg("rect", { class: "hover-col", y: pad.t, height: ih, width: band, visibility: "hidden" });
+    root.append(hover);
+    const tip = tooltip(box);
+    const every = Math.ceil(items.length / Math.max(1, Math.floor(iw / 44)));
+    items.forEach((it, i) => {
+      const cx = pad.l + band * i + band / 2;
+      const v = it.value || 0;
+      const y0 = y(0);
+      const y1 = y(v);
+      const hgt = Math.abs(y1 - y0);
+      if (hgt > 0.5) {
+        // gerundetes Ende zeigt vom Nullpunkt weg
+        const d = v >= 0 ? colPath(cx - bw / 2, y1, bw, hgt, true)
+          : `M${cx - bw / 2},${y0}V${y0 + hgt - Math.min(4, hgt)}Q${cx - bw / 2},${y0 + hgt} ${cx - bw / 2 + Math.min(4, bw / 2)},${y0 + hgt}H${cx + bw / 2 - Math.min(4, bw / 2)}Q${cx + bw / 2},${y0 + hgt} ${cx + bw / 2},${y0 + hgt - Math.min(4, hgt)}V${y0}Z`;
+        root.append(svg("path", { d, fill: v >= 0 ? posColor : negColor, opacity: it.faded ? 0.55 : 1 }));
+      }
+      if (Math.abs(v) >= 0.5) root.append(svg("text", { class: "val", x: cx, y: v >= 0 ? y1 - 5 : y1 + 13, "text-anchor": "middle" }, num(v, 0)));
+      if (i % every === 0) root.append(svg("text", { x: cx, y: height - 8, "text-anchor": "middle" }, it.label));
+      const hit = svg("rect", { class: "hit", x: pad.l + band * i, y: pad.t, width: band, height: ih });
+      hit.addEventListener("pointermove", (e) => {
+        hover.setAttribute("x", pad.l + band * i);
+        hover.setAttribute("visibility", "visible");
+        const r = box.getBoundingClientRect();
+        tip.show(e.clientX - r.left, e.clientY - r.top, it.title ?? it.label, it.extra ?? [],
+          { label: v >= 0 ? (posLabel || sumLabel) : (negLabel || sumLabel), value: `${num(v, digits)} ${unit}` });
+      });
+      hit.addEventListener("pointerleave", () => {
+        hover.setAttribute("visibility", "hidden");
+        tip.hide();
+      });
+      root.append(hit);
+    });
+    box.querySelector("svg")?.remove();
+    box.prepend(root);
+  }, height);
+}
+
+/**
+ * Gruppierte Säulen (z. B. je Monat eine Säule pro Jahr).
+ * groups: [{ label, title, values: [number|null, ...] }]
+ * series: [{ label, color }]  – gleiche Reihenfolge wie values
+ */
+export function groupedChart({ groups, series, height = 260, unit = "kWh", digits = 0 }) {
+  return responsive((box, width) => {
+    const pad = { l: 48, r: 8, t: 14, b: 26 };
+    const ih = height - pad.t - pad.b;
+    const iw = width - pad.l - pad.r;
+    const all = groups.flatMap((g) => g.values).filter((v) => v !== null && v !== undefined);
+    const ticks = niceTicks(Math.max(...all, 0.01), 4);
+    const max = ticks[ticks.length - 1];
+    const y = (v) => pad.t + ih - (v / max) * ih;
+    const band = iw / Math.max(groups.length, 1);
+    const n = Math.max(series.length, 1);
+    const bw = Math.max(2, Math.min(16, (band * 0.8 - (n - 1) * 2) / n));
+    const groupW = n * bw + (n - 1) * 2;
+    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img" });
+    for (const t of ticks) {
+      root.append(svg("line", { class: t === 0 ? "baseline" : "gridline", x1: pad.l, x2: width - pad.r, y1: y(t), y2: y(t) }));
+      root.append(svg("text", { x: pad.l - 6, y: y(t) + 4, "text-anchor": "end" }, num(t, 0)));
+    }
+    const hover = svg("rect", { class: "hover-col", y: pad.t, height: ih, width: band, visibility: "hidden" });
+    root.append(hover);
+    const tip = tooltip(box);
+    groups.forEach((g, i) => {
+      const cx = pad.l + band * i + band / 2;
+      const x0 = cx - groupW / 2;
+      g.values.forEach((v, j) => {
+        if (v === null || v === undefined || v <= 0) return;
+        const top = y(v);
+        const hgt = y(0) - top;
+        if (hgt > 0.5) root.append(svg("path", { d: colPath(x0 + j * (bw + 2), top, bw, hgt, true), fill: series[j].color, opacity: series[j].faded?.[i] ? 0.55 : 1 }));
+      });
+      root.append(svg("text", { x: cx, y: height - 8, "text-anchor": "middle" }, g.label));
+      const hit = svg("rect", { class: "hit", x: pad.l + band * i, y: pad.t, width: band, height: ih });
+      hit.addEventListener("pointermove", (e) => {
+        hover.setAttribute("x", pad.l + band * i);
+        hover.setAttribute("visibility", "visible");
+        const rows = series.map((s, j) => ({ label: s.label, color: s.color, value: g.values[j] === null || g.values[j] === undefined ? "keine Daten" : `${num(g.values[j], digits)} ${unit}${s.faded?.[i] ? " (laufend)" : ""}` }));
+        const r = box.getBoundingClientRect();
+        tip.show(e.clientX - r.left, e.clientY - r.top, g.title ?? g.label, rows.concat(g.extra ?? []));
+      });
+      hit.addEventListener("pointerleave", () => {
+        hover.setAttribute("visibility", "hidden");
+        tip.hide();
+      });
+      root.append(hit);
+    });
+    box.querySelector("svg")?.remove();
+    box.prepend(root);
+  }, height);
+}
+
+/**
  * Zeitreihe (Treppenlinie für Preise).
  * series: [{ key, label, color, points: [[Date, value|null], ...], step, area }]
  * bands:  [{ from: Date, to: Date, label }]  (z. B. Sommer-Niedertarif)

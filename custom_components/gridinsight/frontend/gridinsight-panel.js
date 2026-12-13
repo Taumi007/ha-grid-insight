@@ -1,10 +1,12 @@
 // GridInsight-Panel: Übersicht, Monate, Tarife (Aufbau und Optik wie das Power-Tree-Panel)
 import { STYLE } from "./style.js";
 import { CATS, MDI, TYPE_LABEL, UST, ct, dateLabel, eur, h, icon, kwh, monthLabel, num, setTimeZone, timeLabel } from "./util.js";
-import { columnChart, lineChart, sparkline, stackBar } from "./charts.js";
+import { columnChart, lineChart, signedChart, sparkline, stackBar } from "./charts.js";
+import { ConsumptionView } from "./consumption-view.js";
+import { PricesView } from "./prices-view.js";
 import { InvoicesView } from "./invoices-view.js";
 
-const TABS = [["overview", "Übersicht"], ["months", "Monate"], ["tariffs", "Tarife"], ["invoices", "Rechnungen"]];
+const TABS = [["overview", "Übersicht"], ["months", "Monate"], ["usage", "Verbrauch"], ["tariffs", "Tarife"], ["invoices", "Rechnungen"]];
 const REFRESH_MS = 30000;
 const PRICE_PARTS = [
   { key: "energie", label: "Energie", color: "var(--gi-c1)" },
@@ -44,6 +46,10 @@ class GridInsightPanel extends HTMLElement {
     this.cmp = null;
     this.cmpRange = null;
     this.invoices = new InvoicesView(this);
+    this.usage = new ConsumptionView(this);
+    this.prices = new PricesView(this);
+    this.hiddenCats = new Set();
+    this.perKwh = false;
   }
 
   connectedCallback() {
@@ -181,7 +187,10 @@ class GridInsightPanel extends HTMLElement {
         this.cmp = null;
         this.curve = null;
         this.invoices = new InvoicesView(this);
+        this.usage = new ConsumptionView(this);
+        this.prices = new PricesView(this);
         if (this.tab === "invoices") this.invoices.load();
+        if (this.tab === "usage") this.usage.load();
         this.refresh(true);
       },
     }, this.entries.map((e) => h("option", { value: e.entry_id, selected: e.entry_id === this.entryId }, e.title)));
@@ -192,7 +201,10 @@ class GridInsightPanel extends HTMLElement {
     this.tab = key;
     this.tabBtns.forEach((b, i) => b.classList.toggle("active", TABS[i][0] === key));
     if (key === "months" && !this.monthsData) this.loadMonths();
-    else if (key === "tariffs" && !this.cmp) this.loadCompare();
+    else if (key === "tariffs" && !this.cmp) {
+      this.loadCompare();
+      if (!this.prices.data) this.prices.load();
+    } else if (key === "usage" && !this.usage.data) this.usage.load();
     else if (key === "invoices" && !this.invoices.data) this.invoices.load();
     else this.renderView();
   }
@@ -200,8 +212,10 @@ class GridInsightPanel extends HTMLElement {
   reloadTab() {
     if (this.tab === "months") this.loadMonths();
     else if (this.tab === "invoices") this.invoices.load();
+    else if (this.tab === "usage") this.usage.load();
     else if (this.tab === "tariffs") {
       this.refresh(true);
+      this.prices.load();
       this.loadCompare(this.cmpRange);
     } else this.refresh(true);
   }
@@ -211,6 +225,7 @@ class GridInsightPanel extends HTMLElement {
     const scroll = this.main.scrollTop;
     const view = {
       overview: () => this.viewOverview(), months: () => this.viewMonths(), tariffs: () => this.viewTariffs(), invoices: () => this.invoices.view(),
+      usage: () => this.usage.view(),
     }[this.tab]();
     this.main.replaceChildren(view);
     this.main.scrollTop = scroll;
@@ -391,7 +406,7 @@ class GridInsightPanel extends HTMLElement {
   viewMonths() {
     const wrap = h("div");
     const chips = h("div", { class: "row wrap", style: { marginBottom: "16px" } },
-      [6, 12, 24].map((n) => h("button", { class: `chip${this.monthCount === n ? " active" : ""}`, onclick: () => { this.monthCount = n; this.loadMonths(); } }, `${n} Monate`)),
+      [6, 12, 24, 36, 60].map((n) => h("button", { class: `chip${this.monthCount === n ? " active" : ""}`, onclick: () => { this.monthCount = n; this.loadMonths(); } }, n % 12 === 0 && n > 12 ? `${n / 12} Jahre` : `${n} Monate`)),
       h("span", { class: "muted small" }, "aus der Langzeitstatistik der Zähler, mit den hinterlegten Tarifen nachgerechnet"));
     wrap.append(chips);
     const d = this.monthsData;
@@ -403,27 +418,57 @@ class GridInsightPanel extends HTMLElement {
       wrap.append(h("div", { class: "panel" }, h("p", { class: "muted" }, `Fehler: ${d.error}`)));
       return wrap;
     }
-    const months = d.months;
+    // Monate vor dem Beginn der Zählerdaten weglassen
+    let months = d.months;
+    const firstData = months.findIndex((m) => m.import_kwh > 0 || m.export_kwh > 0);
+    if (firstData > 0) months = months.slice(firstData);
+    const perKwh = this.perKwh;
+    const visible = CATS.filter((c) => !this.hiddenCats.has(c.key));
+    const share = (m, k) => (perKwh ? (m.import_kwh >= 1 ? ((m.costs[k] || 0) / m.import_kwh) * 100 : 0) : m.costs[k] || 0);
+    const toggleCat = (key) => {
+      if (this.hiddenCats.has(key)) this.hiddenCats.delete(key);
+      else if (visible.length > 1) this.hiddenCats.add(key);
+      this.renderView();
+    };
+    const allShown = visible.length === CATS.length;
     const costPanel = h("div", { class: "panel span-all" },
-      h("div", { class: "panel-head" }, h("div", {}, h("h2", {}, "Stromkosten je Monat"), h("div", { class: "sub" }, "brutto, Arbeitspreise nach Gruppen plus anteilige Grundpreise"))),
+      h("div", { class: "panel-head" },
+        h("div", {}, h("h2", {}, "Stromkosten je Monat"),
+          h("div", { class: "sub" }, perKwh ? "brutto je bezogener kWh – zeigt, wie sich die Preise verändert haben, unabhängig von der Menge" : "brutto, Arbeitspreise nach Gruppen plus anteilige Grundpreise")),
+        h("div", { class: "toggle" },
+          h("button", { class: perKwh ? "" : "on", onclick: () => { this.perKwh = false; this.renderView(); } }, "€ je Monat"),
+          h("button", { class: perKwh ? "on" : "", onclick: () => { this.perKwh = true; this.renderView(); } }, "ct je kWh"))),
       columnChart({
-        items: months.map((m) => ({
-          label: monthLabel(m.month),
-          title: `${monthLabel(m.month, true)}${m.partial ? " (laufend)" : ""}`,
-          values: m.costs,
-          total: m.total - (m.costs.zuschuss || 0),
-          faded: m.partial,
-          flag: m.warnings.some((w) => w.includes("ohne Energiepreis")),
-          extra: [...(m.costs.zuschuss ? [{ label: "Stromkostenzuschuss", value: eur(m.costs.zuschuss) }, { label: "nach Zuschuss", value: eur(m.total) }] : []),
-            { label: "Bezug", value: kwh(m.import_kwh) }, { label: "Ø Preis", value: m.avg_ct ? `${num(m.avg_ct, 1)} ct/kWh` : "–" },
-            ...(m.warnings.some((w) => w.includes("ohne Energiepreis")) ? [{ label: "Energiepreis", value: "fehlt" }] : [])],
-        })),
-        cats: CATS,
+        items: months.map((m) => {
+          const values = Object.fromEntries(visible.map((c) => [c.key, share(m, c.key)]));
+          const sumVisible = visible.reduce((t, c) => t + values[c.key], 0);
+          return {
+            label: monthLabel(m.month),
+            title: `${monthLabel(m.month, true)}${m.partial ? " (laufend)" : ""}`,
+            values,
+            total: sumVisible,
+            faded: m.partial,
+            flag: m.warnings.some((w) => w.includes("ohne Energiepreis")),
+            extra: [
+              ...(!perKwh && allShown && m.costs.zuschuss ? [{ label: "Stromkostenzuschuss", value: eur(m.costs.zuschuss) }, { label: "nach Zuschuss", value: eur(m.total) }] : []),
+              { label: "Bezug", value: kwh(m.import_kwh) },
+              ...(perKwh ? [{ label: "Kosten", value: eur(visible.reduce((t, c) => t + (m.costs[c.key] || 0), 0)) }] : [{ label: "Ø Preis", value: m.avg_ct ? `${num(m.avg_ct, 1)} ct/kWh` : "–" }]),
+              ...(m.warnings.some((w) => w.includes("ohne Energiepreis")) ? [{ label: "Energiepreis", value: "fehlt" }] : [])],
+          };
+        }),
+        cats: visible,
         height: 280,
+        unit: perKwh ? "ct" : "€",
+        sumLabel: allShown ? "Summe" : "Summe Auswahl",
       }),
-      h("div", { class: "legend" }, CATS.map((c) => h("span", { class: "item" }, h("span", { class: "key", style: { background: c.color } }), c.label)),
+      h("div", { class: "legend" },
+        CATS.map((c) => h("button", {
+          class: `item toggle-item${this.hiddenCats.has(c.key) ? " off" : ""}`, "aria-pressed": String(!this.hiddenCats.has(c.key)),
+          title: this.hiddenCats.has(c.key) ? "einblenden" : "ausblenden", onclick: () => toggleCat(c.key),
+        }, h("span", { class: "key", style: { background: c.color } }), c.label)),
+        h("span", { class: "item" }, "· Klick blendet Teile ein/aus"),
         h("span", { class: "item" }, "· laufender Monat blasser"),
-        months.some((m) => m.costs.zuschuss) ? h("span", { class: "item" }, "· Säulen vor Abzug der Stromkostenzuschüsse") : null,
+        !perKwh && months.some((m) => m.costs.zuschuss) ? h("span", { class: "item" }, "· Säulen vor Abzug der Stromkostenzuschüsse") : null,
         months.some((m) => m.warnings.some((w) => w.includes("ohne Energiepreis"))) ? h("span", { class: "item" }, "· * ohne Energiepreis (Liefertarif für den Zeitraum nicht hinterlegt)") : null),
     );
     const grid = h("div", { class: "grid" }, costPanel);
@@ -443,6 +488,24 @@ class GridInsightPanel extends HTMLElement {
           height: 200,
           sumLabel: "Vergütung",
         })));
+      grid.append(h("div", { class: "panel span-all" },
+        h("div", { class: "panel-head" }, h("div", {}, h("h2", {}, "Bilanz je Monat"), h("div", { class: "sub" }, "Stromkosten nach Zuschuss minus Einspeisevergütung – über der Linie zahlen Sie drauf, darunter verdient die PV-Anlage mehr als der Bezug kostet"))),
+        signedChart({
+          items: months.map((m) => ({
+            label: monthLabel(m.month),
+            title: `${monthLabel(m.month, true)}${m.partial ? " (laufend)" : ""}`,
+            value: m.total - m.revenue,
+            faded: m.partial,
+            extra: [{ label: "Stromkosten", value: eur(m.total) }, { label: "Vergütung", value: eur(-m.revenue) },
+              { label: "Bezug", value: kwh(m.import_kwh) }, { label: "Einspeisung", value: kwh(m.export_kwh) }],
+          })),
+          posColor: "var(--gi-c1)", negColor: "var(--gi-feed)", posLabel: "Nettokosten", negLabel: "Überschuss",
+          height: 220,
+        }),
+        h("div", { class: "legend" },
+          h("span", { class: "item" }, h("span", { class: "key", style: { background: "var(--gi-c1)" } }), "Nettokosten"),
+          h("span", { class: "item" }, h("span", { class: "key", style: { background: "var(--gi-feed)" } }), "Überschuss"),
+          h("span", { class: "item" }, `· Summe ${eur(months.reduce((t, m) => t + m.total - m.revenue, 0))}`))));
     }
     wrap.append(grid);
 
@@ -484,6 +547,7 @@ class GridInsightPanel extends HTMLElement {
   viewTariffs() {
     const wrap = h("div");
     wrap.append(h("div", { class: "grid" }, this.panelTimeline()));
+    wrap.append(h("div", { class: "grid" }, this.prices.panel()));
     wrap.append(h("div", { class: "grid" }, this.panelCompare()));
     wrap.append(h("div", { class: "grid" }, this.panelModels()));
     return wrap;
@@ -520,7 +584,7 @@ class GridInsightPanel extends HTMLElement {
     if (o.feed_in_contracts.length) tl.append(lane("Einspeisung", o.feed_in_contracts));
     const axis = h("div", { class: "tl-axis" });
     for (let d = new Date(t0); d.getTime() <= t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-      if (d.getMonth() % 3 === 0) axis.append(h("span", { style: { left: pos(d.getTime()) } }, d.getMonth() === 0 ? String(d.getFullYear()) : monthLabel(`${d.getFullYear()}-${d.getMonth() + 1}`)));
+      if (d.getMonth() % (this.hasAttribute("narrow") || this.clientWidth < 760 ? 12 : 3) === 0) axis.append(h("span", { style: { left: pos(d.getTime()) } }, d.getMonth() === 0 ? String(d.getFullYear()) : monthLabel(`${d.getFullYear()}-${d.getMonth() + 1}`)));
     }
     tl.append(axis);
     const today = h("div", { class: "tl-today", style: { left: `calc(108px + (100% - 108px) * ${(now.getTime() - t0) / (t1 - t0)})` } }, h("span", {}, "heute"));

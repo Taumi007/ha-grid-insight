@@ -51,6 +51,17 @@
           r.vergleich = r.vergleich || { id: r.id, gemessen_kwh: 0, zaehler: null, mengen: null, hinweise: ["Harness: nicht nachgerechnet"] };
           return { rechnung: r };
         }
+        case "gridinsight/consumption": return structuredClone(data.consumption);
+        case "gridinsight/prices": return structuredClone(data.prices);
+        case "gridinsight/price/save": {
+          const prod = data.prices.produkte.find((p) => p.art === msg.preis.art && p.product === msg.preis.product);
+          const r = { ...msg.preis, id: msg.preis.id || String(Date.now()), name: prod?.name ?? msg.preis.product };
+          data.prices.preise = [r, ...data.prices.preise.filter((x) => x.id !== r.id)];
+          return { preis: r };
+        }
+        case "gridinsight/price/delete":
+          data.prices.preise = data.prices.preise.filter((x) => x.id !== msg.preis_id);
+          return {};
         case "gridinsight/invoice/delete":
           data.invoices.rechnungen = data.invoices.rechnungen.filter((x) => x.id !== msg.rechnung_id);
           return { geloescht: msg.rechnung_id };

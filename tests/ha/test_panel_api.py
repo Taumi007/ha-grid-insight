@@ -7,7 +7,7 @@ tests/harness/index.html geschrieben (Browser-Vorschau des Panels).
 import json
 import math
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -39,8 +39,12 @@ async def fake_stats(hass, entities, start, end, period="hour"):
     step = {"hour": timedelta(hours=1), "5minute": timedelta(minutes=5), "day": timedelta(days=1)}[period]
     scale = step / timedelta(hours=1)
     rows = {k: [] for k in entities}
-    t = start.astimezone(TZ)
+    # Zählerdaten erst ab 1.7.2023, Lücke im März 2025 (wie bei echten Installationen)
+    t = max(start.astimezone(TZ), datetime(2023, 7, 1, tzinfo=TZ))
     while t < end:
+        if datetime(2025, 3, 5, tzinfo=TZ) <= t < datetime(2025, 3, 25, tzinfo=TZ):
+            t = (t.astimezone(dt_util.UTC) + step).astimezone(TZ)
+            continue
         if "import" in rows:
             rows["import"].append((t, _import_kwh(t) * scale if period != "day" else sum(_import_kwh(t + timedelta(hours=i)) for i in range(24))))
         if "export" in rows:
@@ -128,6 +132,15 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         jan = next(m for m in months["months"] if m["month"] == "2026-01")
         assert jan["warnings"]  # TagNacht erst ab 1.4.2026 hinterlegt
 
+        long = out["months"] = await call({"type": "gridinsight/months", "count": 60})
+        assert len(long["months"]) == 60 and long["months"][0]["import_kwh"] == 0  # vor Datenbeginn
+        assert next(m for m in long["months"] if m["month"] == "2023-07")["import_kwh"] > 0
+
+        usage = out["consumption"] = await call({"type": "gridinsight/consumption"})
+        assert usage["months"][0]["month"] == "2023-07" and usage["has_export"]
+        march = next(m for m in usage["months"] if m["month"] == "2025-03")
+        assert march["hours"] < 31 * 24 * 0.8 and usage["months"][-1]["partial"]
+
         cmp = out["compare"] = await call({"type": "gridinsight/compare"})
         assert cmp["von"] == "2026-04-01"
         names = {r["product"]: r for r in cmp["results"]}
@@ -164,6 +177,29 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         assert not (await client.receive_json())["success"]
         out["invoices"] = await call({"type": "gridinsight/invoices"})
         assert len(out["invoices"]["rechnungen"]) == 4
+        tarife = {r["von"]: r["tarife"] for r in out["invoices"]["rechnungen"]}
+        assert tarife["2026-06-01"] and tarife["2026-08-01"] and tarife["2025-12-01"] == []
+
+        # eigene Preisänderung ab Stichtag
+        plist = await call({"type": "gridinsight/prices"})
+        assert plist["preise"] == [] and plist["produkte"][0]["in_use"]
+        tn = next(p for p in plist["produkte"] if p["product"] == "strom_tagnacht")
+        assert tn["has_night"] and tn["current"]["energy"] == 17.9
+        await client.send_json_auto_id({"type": "gridinsight/price/save", "preis": {"art": "supply", "product": "strom_tagnacht", "from": "2027-04-01"}})
+        res = await client.receive_json()
+        assert not res["success"] and "Preis" in res["error"]["message"]
+        before = entry.runtime_data.db
+        saved_price = (await call({"type": "gridinsight/price/save", "preis": {
+            "art": "supply", "product": "strom_tagnacht", "from": "2027-04-01", "energy": "18,50", "energy_night": "16,10",
+            "rabatt": "-4", "rabatt_night": "-3", "rabatt_until": "2028-03-31", "bezeichnung": "Preisänderung 2027"}}))["preis"]
+        db = entry.runtime_data.db
+        assert db is not before
+        v = db.version_at(db.supply_products()["strom_tagnacht"]["versions"], date(2027, 4, 1))
+        assert v["energy"] == 18.5 and v["base_fee_year"] == 21.0
+        tmp_price = (await call({"type": "gridinsight/price/save", "preis": {"art": "feed_in", "product": "pv_oeko_plus", "from": "2026-12-01", "energy": "5"}}))["preis"]
+        await call({"type": "gridinsight/price/delete", "preis_id": tmp_price["id"]})
+        out["prices"] = await call({"type": "gridinsight/prices"})
+        assert [p["id"] for p in out["prices"]["preise"]] == [saved_price["id"]]
 
         if os.environ.get("GI_WRITE_HARNESS"):
             HARNESS.mkdir(exist_ok=True)
@@ -172,6 +208,8 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
         assert len(entry.runtime_data.invoices) == 4
+        assert len(entry.runtime_data.prices) == 1
+        assert entry.runtime_data.db.version_at(entry.runtime_data.db.supply_products()["strom_tagnacht"]["versions"], date(2027, 5, 1))["energy"] == 18.5
 
     assert await hass.config_entries.async_unload(entry.entry_id)
 
