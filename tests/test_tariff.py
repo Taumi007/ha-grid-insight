@@ -199,3 +199,14 @@ def test_real_feed_in_credit_oeko_plus(db, month, kwh, credit):
     end = t(2026, month + 1, 1)
     inv = calculate_period(db, start, end, [], supply, S, exports=[(t(2026, month, 10, 12), kwh)], feed_in_contracts=feed)
     assert inv.feed_in_net == pytest.approx(credit)
+
+
+def test_feed_in_switch_2027_2028(db):
+    feed = [
+        Contract(date(2020, 1, 1), "pv_oeko_plus"),
+        Contract(date(2027, 1, 1), "pv_flex_fixpreis_2027"),
+        Contract(date(2028, 1, 1), "pv_flex"),
+    ]
+    supply = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
+    assert feed_in_price(db, t(2027, 6, 1, 12), feed, supply).price == 7.00
+    assert feed_in_price(db, t(2028, 2, 1, 12), feed, supply).product == "pv_flex"

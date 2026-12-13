@@ -182,13 +182,26 @@ feed_in_products:
     # 0 % USt bei Kleinunternehmer-PV):
     #   Juli 2026:     640 kWh -> 57,60 €  = 9,00 ct/kWh
     #   November 2026:  15 kWh ->  1,05 €  = 7,00 ct/kWh
-    # Wann genau zwischen August und November der Preis wechselte (oder ob
-    # es ein Sommer-/Winterpreis ist), ist noch offen -> Stichtag 2026-11-01
-    # vorläufig.  Vor Juli 2026 unbelegt, 9,00 ct angenommen.
+    # Laut vkw-Schreiben bleibt der Tarif "bis 31.12.2026 unverändert" ->
+    # die zwei Preise sind vermutlich Sommer/Winter o. ä., nicht eine
+    # Preisänderung.  Stichtag 2026-11-01 vorläufig, bis weitere Gutschriften
+    # vorliegen.  Vor Juli 2026 unbelegt, 9,00 ct angenommen.
+    # Der Tarif endet am 31.12.2026.
     versions:
       - from: 2020-01-01
         price: 9.00
       - from: 2026-11-01
+        price: 7.00
+
+  pv_flex_fixpreis_2027:
+    name: "PV-Einspeisetarif Flex mit Fixpreis 2027 (Umstiegsangebot)"
+    type: fixed
+    # Umstiegsangebot vkw an Bestandskunden (Schreiben 2026): gesamte
+    # Einspeisung 2027 zu 7 ct/kWh fix, ab 1.1.2028 automatisch
+    # PV-Einspeisetarif Flex -> dafür zusätzlich einen Einspeisevertrag
+    # "pv_flex" ab 2028-01-01 anlegen.
+    versions:
+      - from: 2027-01-01
         price: 7.00
 
 # ---------------------------------------------------------------------------

@@ -14,6 +14,7 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **Strom TagNacht / Einfach / Wärme** (Bestand, ab 1.4.2026) | 17,90 / 17,20 / 16,25 ct − Sonderrabatt 8,00 / 7,30 / 6,35 ct bis 31.3.2027 (= jeweils 9,90 ct) | 21,00 / 21,00 / 10,50 €/a |
 | **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
+| **PV-Einspeisetarif Flex mit Fixpreis 2027** (Umstieg) | 7,00 ct fix für 2027, ab 2028 PV-Einspeisetarif Flex (zweiten Vertrag ab 1.1.2028 anlegen) | – |
 | **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
 | **PV-Einspeisetarif Öko+** (Bestand) | Fixpreis laut Gutschriften: 9,00 ct (Juli 2026), 7,00 ct (Nov. 2026); Wechseldatum vorläufig 1.11.2026. Nur gültig mit Öko+ beim Bezug | – |
 
