@@ -2,13 +2,13 @@
  "entries": {
   "entries": [
    {
-    "entry_id": "01M9R5SGY23FS0DW9AJFS9PT89",
+    "entry_id": "01M9RC305E74EDBT4Q3GKCJ587",
     "title": "Strom"
    }
   ]
  },
  "overview": {
-  "entry_id": "01M9R5SGY23FS0DW9AJFS9PT89",
+  "entry_id": "01M9RC305E74EDBT4Q3GKCJ587",
   "title": "Strom",
   "now": "2026-12-13T20:07:00+01:00",
   "contract": {
@@ -77,7 +77,7 @@
     "elektrizitaetsabgabe": 0.1
    },
    "vat_rate": 0.2,
-   "energy_band": "normal",
+   "energy_band": "tag",
    "grid_band": "normal",
    "estimated": false,
    "spot": null
@@ -310,6 +310,44 @@
      20.008,
      20.008
     ]
+   },
+   {
+    "product": "mbs_tagnacht",
+    "name": "mbs Strom TagNacht (Montafonerbahn)",
+    "type": "fixed",
+    "current": false,
+    "oeko_plus": true,
+    "base_fee_year": 25.2,
+    "available": true,
+    "energy": 13.56,
+    "total": 20.8476,
+    "estimated": false,
+    "profile": [
+     18.268,
+     18.268,
+     18.268,
+     18.268,
+     18.268,
+     18.268,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     20.848,
+     18.268,
+     18.268
+    ]
    }
   ],
   "fixed": {
@@ -397,7 +435,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -409,7 +447,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -421,7 +459,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -433,7 +471,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -445,7 +483,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -457,7 +495,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -469,7 +507,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -481,7 +519,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -493,7 +531,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -505,7 +543,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -517,7 +555,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -529,7 +567,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -541,7 +579,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -553,7 +591,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -565,7 +603,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -577,7 +615,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -589,7 +627,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -601,7 +639,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -613,7 +651,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -625,7 +663,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -637,7 +675,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -649,7 +687,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -661,7 +699,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -673,7 +711,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -685,7 +723,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -697,7 +735,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -709,7 +747,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -721,7 +759,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -733,7 +771,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -745,7 +783,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -757,7 +795,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -769,7 +807,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -781,7 +819,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -793,7 +831,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -805,7 +843,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -817,7 +855,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -829,7 +867,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -841,7 +879,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -853,7 +891,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -865,7 +903,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -877,7 +915,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -889,7 +927,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -901,7 +939,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -913,7 +951,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -925,7 +963,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -937,7 +975,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -949,7 +987,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -961,7 +999,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -973,7 +1011,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -985,7 +1023,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -997,7 +1035,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1009,7 +1047,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1021,7 +1059,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1033,7 +1071,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1045,7 +1083,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1057,7 +1095,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1069,7 +1107,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1081,7 +1119,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1093,7 +1131,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1105,7 +1143,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1117,7 +1155,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1129,7 +1167,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1141,7 +1179,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1153,7 +1191,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1165,7 +1203,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1177,7 +1215,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1189,7 +1227,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1201,7 +1239,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1213,7 +1251,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1225,7 +1263,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1237,7 +1275,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1249,7 +1287,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1261,7 +1299,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1273,7 +1311,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1285,7 +1323,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1297,7 +1335,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1309,7 +1347,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1321,7 +1359,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1333,7 +1371,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1345,7 +1383,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1357,7 +1395,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1369,7 +1407,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1381,7 +1419,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1393,7 +1431,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1405,7 +1443,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1417,7 +1455,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1429,7 +1467,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1441,7 +1479,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1453,7 +1491,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1465,7 +1503,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1477,7 +1515,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1489,7 +1527,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1501,7 +1539,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1513,7 +1551,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1525,7 +1563,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1537,7 +1575,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1549,7 +1587,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1561,7 +1599,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1573,7 +1611,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1585,7 +1623,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1597,7 +1635,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1609,7 +1647,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1621,7 +1659,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1633,7 +1671,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1645,7 +1683,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1657,7 +1695,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1669,7 +1707,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1681,7 +1719,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1693,7 +1731,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1705,7 +1743,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1717,7 +1755,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1729,7 +1767,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1741,7 +1779,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1753,7 +1791,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1765,7 +1803,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1777,7 +1815,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1789,7 +1827,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1801,7 +1839,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1813,7 +1851,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1825,7 +1863,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -1837,7 +1875,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1849,7 +1887,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1861,7 +1899,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1873,7 +1911,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1885,7 +1923,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1897,7 +1935,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1909,7 +1947,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1921,7 +1959,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1933,7 +1971,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1945,7 +1983,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1957,7 +1995,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1969,7 +2007,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1981,7 +2019,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -1993,7 +2031,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2005,7 +2043,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2017,7 +2055,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2029,7 +2067,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2041,7 +2079,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2053,7 +2091,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2065,7 +2103,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2077,7 +2115,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2089,7 +2127,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2101,7 +2139,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2113,7 +2151,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2125,7 +2163,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2137,7 +2175,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2149,7 +2187,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2161,7 +2199,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2173,7 +2211,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2185,7 +2223,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2197,7 +2235,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2209,7 +2247,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2221,7 +2259,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2233,7 +2271,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2245,7 +2283,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2257,7 +2295,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2269,7 +2307,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2281,7 +2319,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2293,7 +2331,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2305,7 +2343,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2317,7 +2355,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2329,7 +2367,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2341,7 +2379,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2353,7 +2391,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2365,7 +2403,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2377,7 +2415,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2389,7 +2427,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2401,7 +2439,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2413,7 +2451,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2425,7 +2463,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2437,7 +2475,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2449,7 +2487,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2461,7 +2499,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2473,7 +2511,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2485,7 +2523,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2497,7 +2535,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2509,7 +2547,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2521,7 +2559,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2533,7 +2571,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2545,7 +2583,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2557,7 +2595,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2569,7 +2607,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2581,7 +2619,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2593,7 +2631,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "tag",
     "grid_band": "normal"
    },
    {
@@ -2605,7 +2643,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2617,7 +2655,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2629,7 +2667,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2641,7 +2679,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2653,7 +2691,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2665,7 +2703,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2677,7 +2715,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    },
    {
@@ -2689,7 +2727,7 @@
      "abgaben": 0.72,
      "ust": 3.3346
     },
-    "band": "normal",
+    "band": "nacht",
     "grid_band": "normal"
    }
   ],
@@ -2900,13 +2938,14 @@
      "energie": 0.0,
      "netz": 57.09,
      "abgaben": 7.68,
-     "grundpreise": 9.79
+     "grundpreise": 9.79,
+     "zuschuss": 0.0
     },
     "total": 74.56,
     "avg_ct": 8.39,
     "revenue": 8.66,
     "warnings": [
-     "Kein Liefervertrag für 2026-01-01 bis 2026-01-31 – 888.782 kWh ohne Energiepreis gerechnet",
+     "Kein Liefervertrag für 2026-01-01 bis 2026-01-31 – 888,8 kWh ohne Energiepreis gerechnet",
      "Bedingung nicht erfüllt: Strombezug ohne Öko+"
     ]
    },
@@ -2919,13 +2958,14 @@
      "energie": 0.0,
      "netz": 49.02,
      "abgaben": 6.59,
-     "grundpreise": 8.84
+     "grundpreise": 8.84,
+     "zuschuss": 0.0
     },
     "total": 64.45,
     "avg_ct": 8.45,
     "revenue": 19.53,
     "warnings": [
-     "Kein Liefervertrag für 2026-02-01 bis 2026-02-28 – 763.136 kWh ohne Energiepreis gerechnet",
+     "Kein Liefervertrag für 2026-02-01 bis 2026-02-28 – 763,1 kWh ohne Energiepreis gerechnet",
      "Bedingung nicht erfüllt: Strombezug ohne Öko+"
     ]
    },
@@ -2938,13 +2978,14 @@
      "energie": 0.0,
      "netz": 46.68,
      "abgaben": 6.28,
-     "grundpreise": 9.79
+     "grundpreise": 9.79,
+     "zuschuss": 0.0
     },
     "total": 62.75,
     "avg_ct": 8.64,
     "revenue": 40.22,
     "warnings": [
-     "Kein Liefervertrag für 2026-03-01 bis 2026-03-31 – 726.665 kWh ohne Energiepreis gerechnet",
+     "Kein Liefervertrag für 2026-03-01 bis 2026-03-31 – 726,7 kWh ohne Energiepreis gerechnet",
      "Bedingung nicht erfüllt: Strombezug ohne Öko+"
     ]
    },
@@ -2957,7 +2998,8 @@
      "energie": 69.22,
      "netz": 33.37,
      "abgaben": 4.7,
-     "grundpreise": 11.54
+     "grundpreise": 11.54,
+     "zuschuss": 0.0
     },
     "total": 118.83,
     "avg_ct": 21.84,
@@ -2973,7 +3015,8 @@
      "energie": 50.36,
      "netz": 24.28,
      "abgaben": 3.42,
-     "grundpreise": 11.93
+     "grundpreise": 11.93,
+     "zuschuss": 0.0
     },
     "total": 89.99,
     "avg_ct": 22.73,
@@ -2989,7 +3032,8 @@
      "energie": 33.6,
      "netz": 16.2,
      "abgaben": 2.28,
-     "grundpreise": 11.54
+     "grundpreise": 11.54,
+     "zuschuss": 0.0
     },
     "total": 63.62,
     "avg_ct": 24.09,
@@ -3005,7 +3049,8 @@
      "energie": 28.89,
      "netz": 13.93,
      "abgaben": 1.96,
-     "grundpreise": 11.93
+     "grundpreise": 11.93,
+     "zuschuss": 0.0
     },
     "total": 56.71,
     "avg_ct": 24.97,
@@ -3021,7 +3066,8 @@
      "energie": 34.56,
      "netz": 16.66,
      "abgaben": 2.35,
-     "grundpreise": 11.93
+     "grundpreise": 11.93,
+     "zuschuss": 0.0
     },
     "total": 65.5,
     "avg_ct": 24.11,
@@ -3037,7 +3083,8 @@
      "energie": 48.41,
      "netz": 23.34,
      "abgaben": 3.29,
-     "grundpreise": 11.54
+     "grundpreise": 11.54,
+     "zuschuss": 0.0
     },
     "total": 86.58,
     "avg_ct": 22.75,
@@ -3053,7 +3100,8 @@
      "energie": 71.26,
      "netz": 35.99,
      "abgaben": 4.84,
-     "grundpreise": 11.93
+     "grundpreise": 11.93,
+     "zuschuss": 0.0
     },
     "total": 124.02,
     "avg_ct": 22.14,
@@ -3069,7 +3117,8 @@
      "energie": 89.27,
      "netz": 45.08,
      "abgaben": 6.06,
-     "grundpreise": 11.54
+     "grundpreise": 11.54,
+     "zuschuss": 0.0
     },
     "total": 151.95,
     "avg_ct": 21.65,
@@ -3085,7 +3134,8 @@
      "energie": 43.2,
      "netz": 21.82,
      "abgaben": 2.93,
-     "grundpreise": 4.94
+     "grundpreise": 4.94,
+     "zuschuss": 0.0
     },
     "total": 72.89,
     "avg_ct": 21.46,
@@ -3109,7 +3159,8 @@
      "energie": 468.76,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 98.81
+     "grundpreise": 98.81,
+     "zuschuss": 0.0
     },
     "total": 830.08,
     "estimated_eur": 0.0,
@@ -3129,7 +3180,8 @@
      "energie": 440.54,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 111.47
+     "grundpreise": 111.47,
+     "zuschuss": 0.0
     },
     "total": 814.52,
     "estimated_eur": 0.0,
@@ -3149,7 +3201,8 @@
      "energie": 655.46,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 111.47
+     "grundpreise": 111.47,
+     "zuschuss": 0.0
     },
     "total": 1347.57,
     "estimated_eur": 318.13,
@@ -3169,7 +3222,8 @@
      "energie": 495.23,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 112.49
+     "grundpreise": 112.49,
+     "zuschuss": 0.0
     },
     "total": 870.23,
     "estimated_eur": 0.0,
@@ -3189,7 +3243,8 @@
      "energie": 468.76,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 98.81
+     "grundpreise": 98.81,
+     "zuschuss": 0.0
     },
     "total": 830.08,
     "estimated_eur": 0.0,
@@ -3209,7 +3264,8 @@
      "energie": 468.76,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 98.81
+     "grundpreise": 98.81,
+     "zuschuss": 0.0
     },
     "total": 830.08,
     "estimated_eur": 0.0,
@@ -3229,7 +3285,8 @@
      "energie": 468.76,
      "netz": 230.67,
      "abgaben": 31.84,
-     "grundpreise": 89.94
+     "grundpreise": 89.94,
+     "zuschuss": 0.0
     },
     "total": 821.21,
     "estimated_eur": 0.0,
@@ -3238,6 +3295,865 @@
     "avg_ct": 22.28,
     "complete": true,
     "unusable": false
+   }
+  ],
+  "notes": []
+ },
+ "invoices": {
+  "rechnungen": [
+   {
+    "id": "dab09483b9ec4d3a88f7462813c8d6ea",
+    "art": "bezug",
+    "von": "2026-11-01",
+    "bis": "2026-11-30",
+    "bezeichnung": "vkw November",
+    "brutto": 262.5,
+    "kwh": 1360.0,
+    "kwh_tag": 760.0,
+    "kwh_nacht": 600.0,
+    "netto": null,
+    "gruppen": {},
+    "vergleich": {
+     "id": "dab09483b9ec4d3a88f7462813c8d6ea",
+     "zaehler": {
+      "netto": 126.63,
+      "brutto": 151.95,
+      "gruppen": {
+       "energie": 76.12,
+       "netz": 43.59,
+       "abgaben": 6.92
+      },
+      "kwh": 701.8,
+      "positionen": [
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Nacht",
+        "menge": 254.364,
+        "einheit": "kWh",
+        "preis": 15.75,
+        "netto_eur": 40.06
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Tag",
+        "menge": 447.427,
+        "einheit": "kWh",
+        "preis": 17.9,
+        "netto_eur": 80.09
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Nacht",
+        "menge": 254.364,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 1.78
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Tag",
+        "menge": 447.427,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 3.13
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Nacht",
+        "menge": 254.364,
+        "einheit": "kWh",
+        "preis": -5.85,
+        "netto_eur": -14.88
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Tag",
+        "menge": 447.427,
+        "einheit": "kWh",
+        "preis": -8.0,
+        "netto_eur": -35.79
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Grundpreis Energie",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 21.0,
+        "netto_eur": 1.73
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 701.791,
+        "einheit": "kWh",
+        "preis": 4.96,
+        "netto_eur": 34.81
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 701.791,
+        "einheit": "kWh",
+        "preis": 0.393,
+        "netto_eur": 2.76
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 54.0,
+        "netto_eur": 4.44
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.58
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 701.791,
+        "einheit": "kWh",
+        "preis": 0.583,
+        "netto_eur": 4.09
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 701.791,
+        "einheit": "kWh",
+        "preis": 0.037,
+        "netto_eur": 0.26
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 701.791,
+        "einheit": "kWh",
+        "preis": 0.1,
+        "netto_eur": 0.7
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 3.796,
+        "netto_eur": 0.31
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.56
+       }
+      ],
+      "abweichung": 110.55
+     },
+     "mengen": {
+      "netto": 236.37,
+      "brutto": 283.65,
+      "gruppen": {
+       "energie": 145.89,
+       "netz": 78.82,
+       "abgaben": 11.66
+      },
+      "kwh": 1360.0,
+      "positionen": [
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Nacht",
+        "menge": 600.0,
+        "einheit": "kWh",
+        "preis": 15.75,
+        "netto_eur": 94.5
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Tag",
+        "menge": 760.0,
+        "einheit": "kWh",
+        "preis": 17.9,
+        "netto_eur": 136.04
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Nacht",
+        "menge": 600.0,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 4.2
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Tag",
+        "menge": 760.0,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 5.32
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Nacht",
+        "menge": 600.0,
+        "einheit": "kWh",
+        "preis": -5.85,
+        "netto_eur": -35.1
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Tag",
+        "menge": 760.0,
+        "einheit": "kWh",
+        "preis": -8.0,
+        "netto_eur": -60.8
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Grundpreis Energie",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 21.0,
+        "netto_eur": 1.73
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 1360.0,
+        "einheit": "kWh",
+        "preis": 4.96,
+        "netto_eur": 67.46
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 1360.0,
+        "einheit": "kWh",
+        "preis": 0.393,
+        "netto_eur": 5.34
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 54.0,
+        "netto_eur": 4.44
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.58
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 1360.0,
+        "einheit": "kWh",
+        "preis": 0.583,
+        "netto_eur": 7.93
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 1360.0,
+        "einheit": "kWh",
+        "preis": 0.037,
+        "netto_eur": 0.5
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 1360.0,
+        "einheit": "kWh",
+        "preis": 0.1,
+        "netto_eur": 1.36
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 3.796,
+        "netto_eur": 0.31
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.56
+       }
+      ],
+      "abweichung": -21.15
+     },
+     "gemessen_kwh": 701.8,
+     "hinweise": []
+    }
+   },
+   {
+    "id": "d1b0add01033441a9a4c0f21f7433b9b",
+    "art": "einspeisung",
+    "von": "2026-08-01",
+    "bis": "2026-08-31",
+    "bezeichnung": "PV August",
+    "brutto": 34.66,
+    "kwh": 454.0,
+    "kwh_tag": null,
+    "kwh_nacht": null,
+    "netto": null,
+    "gruppen": {},
+    "vergleich": {
+     "id": "d1b0add01033441a9a4c0f21f7433b9b",
+     "zaehler": {
+      "brutto": 50.94,
+      "netto": 50.94,
+      "kwh": 727.7,
+      "positionen": [
+       {
+        "position": "Strom PV-Einspeisetarif Öko+ (Bestandstarif) – Stufe 2 (über 3.500 kWh/Jahr)",
+        "menge": 727.661,
+        "preis": 7.0,
+        "netto_eur": 50.94
+       }
+      ],
+      "abweichung": -16.28
+     },
+     "mengen": {
+      "brutto": 31.78,
+      "netto": 31.78,
+      "kwh": 454.0,
+      "positionen": [
+       {
+        "position": "Strom PV-Einspeisetarif Öko+ (Bestandstarif) – Stufe 2 (über 3.500 kWh/Jahr)",
+        "menge": 454.0,
+        "preis": 7.0,
+        "netto_eur": 31.78
+       }
+      ],
+      "abweichung": 2.88
+     },
+     "gemessen_kwh": 727.7,
+     "hinweise": []
+    }
+   },
+   {
+    "id": "dace504ebda34ce0ac5324c6b0e0c1e2",
+    "art": "bezug",
+    "von": "2026-06-01",
+    "bis": "2026-06-30",
+    "bezeichnung": "vkw Juni",
+    "brutto": 124.2,
+    "kwh": 565.0,
+    "kwh_tag": null,
+    "kwh_nacht": null,
+    "netto": null,
+    "gruppen": {
+     "energie": 61.63,
+     "netz": 35.93,
+     "abgaben": 5.94
+    },
+    "vergleich": {
+     "id": "dace504ebda34ce0ac5324c6b0e0c1e2",
+     "zaehler": {
+      "netto": 53.01,
+      "brutto": 63.61,
+      "gruppen": {
+       "energie": 29.72,
+       "netz": 19.52,
+       "abgaben": 3.77
+      },
+      "kwh": 264.1,
+      "positionen": [
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Nacht",
+        "menge": 95.308,
+        "einheit": "kWh",
+        "preis": 15.75,
+        "netto_eur": 15.01
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Tag",
+        "menge": 168.825,
+        "einheit": "kWh",
+        "preis": 17.9,
+        "netto_eur": 30.22
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Nacht",
+        "menge": 95.308,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 0.67
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Tag",
+        "menge": 168.825,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 1.18
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Nacht",
+        "menge": 95.308,
+        "einheit": "kWh",
+        "preis": -5.85,
+        "netto_eur": -5.58
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Tag",
+        "menge": 168.825,
+        "einheit": "kWh",
+        "preis": -8.0,
+        "netto_eur": -13.51
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Grundpreis Energie",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 21.0,
+        "netto_eur": 1.73
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 199.524,
+        "einheit": "kWh",
+        "preis": 4.96,
+        "netto_eur": 9.9
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis – Sommer-Niedertarif (SNAP)",
+        "menge": 64.609,
+        "einheit": "kWh",
+        "preis": 3.97,
+        "netto_eur": 2.56
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 264.133,
+        "einheit": "kWh",
+        "preis": 0.393,
+        "netto_eur": 1.04
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 54.0,
+        "netto_eur": 4.44
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.58
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 264.133,
+        "einheit": "kWh",
+        "preis": 0.583,
+        "netto_eur": 1.54
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 264.133,
+        "einheit": "kWh",
+        "preis": 0.037,
+        "netto_eur": 0.1
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 264.133,
+        "einheit": "kWh",
+        "preis": 0.1,
+        "netto_eur": 0.26
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 3.796,
+        "netto_eur": 0.31
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.56
+       }
+      ],
+      "abweichung": 60.59
+     },
+     "mengen": {
+      "netto": 102.46,
+      "brutto": 122.95,
+      "gruppen": {
+       "energie": 61.62,
+       "netz": 34.9,
+       "abgaben": 5.94
+      },
+      "kwh": 565.0,
+      "positionen": [
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Nacht",
+        "menge": 203.871,
+        "einheit": "kWh",
+        "preis": 15.75,
+        "netto_eur": 32.11
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Verbrauchspreis Energie – Tag",
+        "menge": 361.129,
+        "einheit": "kWh",
+        "preis": 17.9,
+        "netto_eur": 64.64
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Nacht",
+        "menge": 203.871,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 1.43
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Öko+ Aufpreis – Tag",
+        "menge": 361.129,
+        "einheit": "kWh",
+        "preis": 0.7,
+        "netto_eur": 2.53
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Nacht",
+        "menge": 203.871,
+        "einheit": "kWh",
+        "preis": -5.85,
+        "netto_eur": -11.93
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Sonderrabatt – Tag",
+        "menge": 361.129,
+        "einheit": "kWh",
+        "preis": -8.0,
+        "netto_eur": -28.89
+       },
+       {
+        "gruppe": "Energie",
+        "position": "Grundpreis Energie",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 21.0,
+        "netto_eur": 1.73
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 426.797,
+        "einheit": "kWh",
+        "preis": 4.96,
+        "netto_eur": 21.17
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis – Sommer-Niedertarif (SNAP)",
+        "menge": 138.203,
+        "einheit": "kWh",
+        "preis": 3.97,
+        "netto_eur": 5.49
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 565.0,
+        "einheit": "kWh",
+        "preis": 0.393,
+        "netto_eur": 2.22
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 54.0,
+        "netto_eur": 4.44
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.58
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 565.0,
+        "einheit": "kWh",
+        "preis": 0.583,
+        "netto_eur": 3.29
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 565.0,
+        "einheit": "kWh",
+        "preis": 0.037,
+        "netto_eur": 0.21
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 565.0,
+        "einheit": "kWh",
+        "preis": 0.1,
+        "netto_eur": 0.56
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 3.796,
+        "netto_eur": 0.31
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 30.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.56
+       }
+      ],
+      "abweichung": 1.25
+     },
+     "gemessen_kwh": 264.1,
+     "hinweise": []
+    }
+   },
+   {
+    "id": "f9c407435cb8406a8065857b33c28ab0",
+    "art": "bezug",
+    "von": "2025-12-01",
+    "bis": "2025-12-31",
+    "bezeichnung": "vor Vertragsbeginn",
+    "brutto": 288.0,
+    "kwh": 1401.0,
+    "kwh_tag": null,
+    "kwh_nacht": null,
+    "netto": null,
+    "gruppen": {},
+    "vergleich": {
+     "id": "f9c407435cb8406a8065857b33c28ab0",
+     "zaehler": {
+      "netto": 76.92,
+      "brutto": 92.3,
+      "gruppen": {
+       "netz": 55.48,
+       "abgaben": 21.44
+      },
+      "kwh": 845.7,
+      "positionen": [
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 845.691,
+        "einheit": "kWh",
+        "preis": 5.4,
+        "netto_eur": 45.67
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 845.691,
+        "einheit": "kWh",
+        "preis": 0.485,
+        "netto_eur": 4.1
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 48.0,
+        "netto_eur": 4.08
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.63
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 845.691,
+        "einheit": "kWh",
+        "preis": 0.737,
+        "netto_eur": 6.23
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 845.691,
+        "einheit": "kWh",
+        "preis": 0.059,
+        "netto_eur": 0.5
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 845.691,
+        "einheit": "kWh",
+        "preis": 1.5,
+        "netto_eur": 12.69
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 4.695,
+        "netto_eur": 0.4
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.62
+       }
+      ],
+      "abweichung": 195.7
+     },
+     "mengen": {
+      "netto": 122.35,
+      "brutto": 146.82,
+      "gruppen": {
+       "netz": 88.15,
+       "abgaben": 34.2
+      },
+      "kwh": 1401.0,
+      "positionen": [
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Arbeitspreis",
+        "menge": 1401.0,
+        "einheit": "kWh",
+        "preis": 5.4,
+        "netto_eur": 75.65
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netzverlustentgelt",
+        "menge": 1401.0,
+        "einheit": "kWh",
+        "preis": 0.485,
+        "netto_eur": 6.79
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Netznutzungsentgelt Grundpreis",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 48.0,
+        "netto_eur": 4.08
+       },
+       {
+        "gruppe": "Netz",
+        "position": "Messentgelt",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 19.2,
+        "netto_eur": 1.63
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netznutzung",
+        "menge": 1401.0,
+        "einheit": "kWh",
+        "preis": 0.737,
+        "netto_eur": 10.33
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag Netzverlust",
+        "menge": 1401.0,
+        "einheit": "kWh",
+        "preis": 0.059,
+        "netto_eur": 0.83
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Elektrizitätsabgabe",
+        "menge": 1401.0,
+        "einheit": "kWh",
+        "preis": 1.5,
+        "netto_eur": 21.02
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderbeitrag (LP)",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 4.695,
+        "netto_eur": 0.4
+       },
+       {
+        "gruppe": "Abgaben",
+        "position": "Erneuerbaren-Förderpauschale",
+        "menge": 31.0,
+        "einheit": "Tage",
+        "preis": 19.02,
+        "netto_eur": 1.62
+       }
+      ],
+      "abweichung": 141.18
+     },
+     "gemessen_kwh": 845.7,
+     "hinweise": [
+      "Kein Liefervertrag für 2025-12-01 bis 2025-12-31 – 1401,0 kWh ohne Energiepreis gerechnet"
+     ]
+    }
    }
   ],
   "notes": []

@@ -2,8 +2,9 @@
 import { STYLE } from "./style.js";
 import { CATS, MDI, TYPE_LABEL, UST, ct, dateLabel, eur, h, icon, kwh, monthLabel, num, setTimeZone, timeLabel } from "./util.js";
 import { columnChart, lineChart, sparkline, stackBar } from "./charts.js";
+import { InvoicesView } from "./invoices-view.js";
 
-const TABS = [["overview", "Übersicht"], ["months", "Monate"], ["tariffs", "Tarife"]];
+const TABS = [["overview", "Übersicht"], ["months", "Monate"], ["tariffs", "Tarife"], ["invoices", "Rechnungen"]];
 const REFRESH_MS = 30000;
 const PRICE_PARTS = [
   { key: "energie", label: "Energie", color: "var(--gi-c1)" },
@@ -42,6 +43,7 @@ class GridInsightPanel extends HTMLElement {
     this.monthCount = 12;
     this.cmp = null;
     this.cmpRange = null;
+    this.invoices = new InvoicesView(this);
   }
 
   connectedCallback() {
@@ -178,6 +180,8 @@ class GridInsightPanel extends HTMLElement {
         this.monthsData = null;
         this.cmp = null;
         this.curve = null;
+        this.invoices = new InvoicesView(this);
+        if (this.tab === "invoices") this.invoices.load();
         this.refresh(true);
       },
     }, this.entries.map((e) => h("option", { value: e.entry_id, selected: e.entry_id === this.entryId }, e.title)));
@@ -189,11 +193,13 @@ class GridInsightPanel extends HTMLElement {
     this.tabBtns.forEach((b, i) => b.classList.toggle("active", TABS[i][0] === key));
     if (key === "months" && !this.monthsData) this.loadMonths();
     else if (key === "tariffs" && !this.cmp) this.loadCompare();
+    else if (key === "invoices" && !this.invoices.data) this.invoices.load();
     else this.renderView();
   }
 
   reloadTab() {
     if (this.tab === "months") this.loadMonths();
+    else if (this.tab === "invoices") this.invoices.load();
     else if (this.tab === "tariffs") {
       this.refresh(true);
       this.loadCompare(this.cmpRange);
@@ -203,7 +209,9 @@ class GridInsightPanel extends HTMLElement {
   renderView() {
     if (!this.ov) return;
     const scroll = this.main.scrollTop;
-    const view = { overview: () => this.viewOverview(), months: () => this.viewMonths(), tariffs: () => this.viewTariffs() }[this.tab]();
+    const view = {
+      overview: () => this.viewOverview(), months: () => this.viewMonths(), tariffs: () => this.viewTariffs(), invoices: () => this.invoices.view(),
+    }[this.tab]();
     this.main.replaceChildren(view);
     this.main.scrollTop = scroll;
   }

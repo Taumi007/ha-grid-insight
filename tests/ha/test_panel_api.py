@@ -135,9 +135,43 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         assert names["strom_dynamisch"]["complete"]
         assert names["strom_flex"]["estimated_eur"] > 0  # Index Apr–Jun 2026 fehlt
 
+        # Rechnungen erfassen, vergleichen, löschen
+        await client.send_json_auto_id({"type": "gridinsight/invoice/save", "rechnung": {"von": "2026-06-30", "bis": "2026-06-01", "brutto": 1}})
+        res = await client.receive_json()
+        assert not res["success"] and "Ende" in res["error"]["message"]
+        bills = [
+            {"von": "2026-06-01", "bis": "2026-06-30", "brutto": "124,20", "kwh": 565, "bezeichnung": "vkw Juni",
+             "gruppen": {"energie": 61.63, "netz": 35.93, "abgaben": 5.94}},
+            {"von": "2026-11-01", "bis": "2026-11-30", "brutto": 262.5, "kwh_tag": 760, "kwh_nacht": 600, "bezeichnung": "vkw November"},
+            {"art": "einspeisung", "von": "2026-08-01", "bis": "2026-08-31", "brutto": 34.66, "kwh": 454, "bezeichnung": "PV August"},
+            {"von": "2025-12-01", "bis": "2025-12-31", "brutto": 288.0, "kwh": 1401, "bezeichnung": "vor Vertragsbeginn"},
+        ]
+        saved = [(await call({"type": "gridinsight/invoice/save", "rechnung": b}))["rechnung"] for b in bills]
+        assert saved[0]["brutto"] == 124.2 and saved[1]["kwh"] == 1360
+        inv = await call({"type": "gridinsight/invoices"})
+        assert [r["von"] for r in inv["rechnungen"]] == ["2026-11-01", "2026-08-01", "2026-06-01", "2025-12-01"]
+        june_bill = next(r for r in inv["rechnungen"] if r["von"] == "2026-06-01")["vergleich"]
+        assert june_bill["zaehler"]["brutto"] > 0 and june_bill["mengen"]["kwh"] == 565
+        assert abs(june_bill["mengen"]["abweichung"]) < 15
+        pv = next(r for r in inv["rechnungen"] if r["art"] == "einspeisung")["vergleich"]
+        assert pv["mengen"]["brutto"] > 0
+        old = next(r for r in inv["rechnungen"] if r["von"] == "2025-12-01")["vergleich"]
+        assert any("Energiepreis" in w or "Liefervertrag" in w for w in old["hinweise"])
+        # gespeichert: nach Neuladen der Integration noch da
+        tmp = await call({"type": "gridinsight/invoice/save", "rechnung": {"von": "2026-01-01", "bis": "2026-01-31", "brutto": 1}})
+        await call({"type": "gridinsight/invoice/delete", "rechnung_id": tmp["rechnung"]["id"]})
+        await client.send_json_auto_id({"type": "gridinsight/invoice/delete", "rechnung_id": tmp["rechnung"]["id"]})
+        assert not (await client.receive_json())["success"]
+        out["invoices"] = await call({"type": "gridinsight/invoices"})
+        assert len(out["invoices"]["rechnungen"]) == 4
+
         if os.environ.get("GI_WRITE_HARNESS"):
             HARNESS.mkdir(exist_ok=True)
             (HARNESS / "data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert len(entry.runtime_data.invoices) == 4
 
     assert await hass.config_entries.async_unload(entry.entry_id)
 

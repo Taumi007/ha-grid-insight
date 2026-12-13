@@ -34,6 +34,7 @@ from .const import (
     DEFAULT_GRID,
     DOMAIN,
 )
+from .invoices import normalize as normalize_invoice
 from .market import (
     ENERGY_CHARTS_URL,
     VKW_FLEX_URL,
@@ -71,6 +72,12 @@ def _add_months(d: date, n: int) -> date:
     return date(d.year + m // 12, m % 12 + 1, 1)
 
 STORE_VERSION = 1
+INVOICE_STORE_VERSION = 1
+
+
+def invoice_store_key(entry_id: str) -> str:
+    """Eigener Speicher für erfasste Rechnungen (bleibt lokal in HA)."""
+    return f"{DOMAIN}.{entry_id}.rechnungen"
 PERIODS = ("day", "month", "year")
 # Plausibilitätsgrenze für einen einzelnen Zählersprung (z.B. nach Zählertausch)
 MAX_STEP_KWH = 200.0
@@ -178,6 +185,8 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._history_lock = asyncio.Lock()
         self.panel_cache: dict[Any, tuple[datetime, Any]] = {}
         self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self._invoice_store: Store = Store(hass, INVOICE_STORE_VERSION, invoice_store_key(entry.entry_id))
+        self.invoices: list[dict[str, Any]] = []
         self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
         self._fetched: dict[str, datetime] = {}
         self._unsubs: list = []
@@ -200,7 +209,25 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         products = self.db.supply_products() if kind == "supply" else self.db.feed_in_products()
         return any(products.get(c.product, {}).get("type") == ptype for c in contracts)
 
+    async def async_save_invoice(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Rechnung anlegen oder (gleiche id) ersetzen. InvoiceError bei ungültiger Eingabe."""
+        invoice = normalize_invoice(data)
+        self.invoices = [i for i in self.invoices if i["id"] != invoice["id"]] + [invoice]
+        self.invoices.sort(key=lambda i: (i["von"], i["art"]))
+        await self._invoice_store.async_save({"rechnungen": self.invoices})
+        return invoice
+
+    async def async_delete_invoice(self, invoice_id: str) -> bool:
+        before = len(self.invoices)
+        self.invoices = [i for i in self.invoices if i["id"] != invoice_id]
+        if len(self.invoices) == before:
+            return False
+        await self._invoice_store.async_save({"rechnungen": self.invoices})
+        return True
+
     async def async_setup(self) -> None:
+        stored_invoices = await self._invoice_store.async_load()
+        self.invoices = list((stored_invoices or {}).get("rechnungen", []))
         stored = await self._store.async_load()
         if stored:
             self._state.update(

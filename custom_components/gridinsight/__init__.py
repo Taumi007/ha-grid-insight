@@ -142,6 +142,12 @@ async def _register_panel(hass: HomeAssistant) -> None:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    from homeassistant.helpers.storage import Store
+
+    from .coordinator import INVOICE_STORE_VERSION, invoice_store_key
+
+    # erfasste Rechnungen gehören zum Eintrag -> mit entfernen
+    await Store(hass, INVOICE_STORE_VERSION, invoice_store_key(entry.entry_id)).async_remove()
     if not [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]:
         if "frontend" in hass.config.components:
             from homeassistant.components import frontend

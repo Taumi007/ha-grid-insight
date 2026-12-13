@@ -76,9 +76,23 @@ Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
 * **Tarife** – Vertragsverlauf mit Stichtagen, Vergleich aller vkw-Tarife mit
   dem eigenen Verbrauch (fehlende Börsenmonate werden hochgerechnet und
   gekennzeichnet) und die heutigen Preise je Tarifmodell.
+* **Rechnungen** – eigene Strom- und Einspeiserechnungen erfassen. Einzutragen
+  sind Zeitraum, kWh (optional Tag/Nacht), Betrag brutto und optional die
+  Netto-Summen je Gruppe. Jede Rechnung wird zweimal nachgerechnet:
+  * **mit Rechnungsmengen:** prüft die hinterlegten Tarife. Das geht auch für
+    Zeiträume ohne Zählerdaten in HA.
+  * **aus dem Zähler:** zeigt zusätzlich, ob der Zähler in HA mehr oder
+    weniger misst.
+
+  Aufgeklappt zeigt jede Rechnung die Gruppen im Vergleich und die
+  berechneten Positionen. Die Rechnungen bleiben nur lokal in HA gespeichert
+  (`.storage/gridinsight.<entry>.rechnungen`) und werden mit der Integration
+  entfernt.
 
 Das Panel spricht über die WebSocket-Befehle `gridinsight/overview`,
-`gridinsight/price_curve`, `gridinsight/months` und `gridinsight/compare`.
+`gridinsight/price_curve`, `gridinsight/months`, `gridinsight/compare`,
+`gridinsight/invoices`, `gridinsight/invoice/save` und
+`gridinsight/invoice/delete`. Die beiden letzten erfordern Admin-Rechte.
 
 ## Installation
 

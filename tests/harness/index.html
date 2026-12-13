@@ -44,6 +44,16 @@
           return m;
         }
         case "gridinsight/compare": return structuredClone(data.compare);
+        case "gridinsight/invoices": return structuredClone(data.invoices);
+        case "gridinsight/invoice/save": {
+          const r = { ...msg.rechnung, id: msg.rechnung.id || String(Date.now()) };
+          data.invoices.rechnungen = [r, ...data.invoices.rechnungen.filter((x) => x.id !== r.id)];
+          r.vergleich = r.vergleich || { id: r.id, gemessen_kwh: 0, zaehler: null, mengen: null, hinweise: ["Harness: nicht nachgerechnet"] };
+          return { rechnung: r };
+        }
+        case "gridinsight/invoice/delete":
+          data.invoices.rechnungen = data.invoices.rechnungen.filter((x) => x.id !== msg.rechnung_id);
+          return { geloescht: msg.rechnung_id };
       }
       throw new Error("unbekannt " + msg.type);
     },

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -15,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_EXPORT_SENSOR, CONF_IMPORT_SENSOR, DOMAIN
 from .coordinator import GridInsightCoordinator, HourlyMarket, async_read_statistics
+from .invoices import InvoiceError, compare_invoice, period_bounds
 from .tariff import (
     TZ,
     Contract,
@@ -38,7 +40,8 @@ CACHE_TTL = timedelta(minutes=10)
 
 
 def async_register_commands(hass: HomeAssistant) -> None:
-    for cmd in (ws_entries, ws_overview, ws_price_curve, ws_months, ws_compare):
+    for cmd in (ws_entries, ws_overview, ws_price_curve, ws_months, ws_compare,
+                ws_invoices, ws_invoice_save, ws_invoice_delete):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -483,3 +486,87 @@ async def ws_compare(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "invalid_range", "Zeitraum ungültig (max. 400 Tage)")
         return
     connection.send_result(msg["id"], await compare(hass, coordinator, von, bis))
+
+
+# ---------------------------------------------------------------------------
+# Erfasste Rechnungen
+# ---------------------------------------------------------------------------
+
+async def invoices(hass: HomeAssistant, coordinator: GridInsightCoordinator) -> dict[str, Any]:
+    """Alle erfassten Rechnungen mit Vergleich (Zähler / Rechnungsmengen)."""
+    items = list(coordinator.invoices)
+    key = ("invoices", json.dumps(items, sort_keys=True))
+    if (hit := _cached(coordinator, key)) is not None:
+        return hit
+    if not items:
+        return {"rechnungen": [], "notes": []}
+    now = dt_util.now().astimezone(TZ)
+    bounds = [period_bounds(i) for i in items]
+    start = min(b[0] for b in bounds)
+    end = min(max(b[1] for b in bounds), now)
+    # Einspeisung ab Jahresbeginn (Mengenstaffel)
+    year_start = datetime(start.year, 1, 1, tzinfo=TZ)
+    rows, notes = await _history(hass, coordinator, year_start, end) if end > start else ({"import": [], "export": []}, [])
+    market, spot_notes = await coordinator.history_market(start.date(), max(start.date(), end.date()), _uses_spot(coordinator))
+    hourly = HourlyMarket(market)
+
+    def compute() -> list[dict[str, Any]]:
+        out = []
+        exports_all = sorted(rows["export"])
+        for inv, (s, _) in zip(items, bounds):
+            before = sum(k for t, k in exports_all if t.year == s.year and t < s)
+            res = compare_invoice(
+                coordinator.db, inv, rows["import"], rows["export"], coordinator.supply_contracts,
+                coordinator.feed_in_contracts, coordinator.settings, hourly, before,
+            )
+            out.append({**inv, "vergleich": res})
+        out.sort(key=lambda i: (i["von"], i["art"]), reverse=True)
+        return out
+
+    data = await hass.async_add_executor_job(compute)
+    result = {"rechnungen": data, "notes": notes + spot_notes}
+    return result if spot_notes else _store(coordinator, key, result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "gridinsight/invoices", vol.Optional("entry_id"): str})
+@websocket_api.async_response
+async def ws_invoices(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    connection.send_result(msg["id"], await invoices(hass, coordinator))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "gridinsight/invoice/save", vol.Optional("entry_id"): str, vol.Required("rechnung"): dict}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_invoice_save(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    try:
+        invoice = await coordinator.async_save_invoice(msg["rechnung"])
+    except InvoiceError as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    connection.send_result(msg["id"], {"rechnung": invoice})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "gridinsight/invoice/delete", vol.Optional("entry_id"): str, vol.Required("rechnung_id"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_invoice_delete(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    if not await coordinator.async_delete_invoice(msg["rechnung_id"]):
+        connection.send_error(msg["id"], "not_found", "Rechnung nicht gefunden")
+        return
+    connection.send_result(msg["id"], {"geloescht": msg["rechnung_id"]})
