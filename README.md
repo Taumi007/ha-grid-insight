@@ -1,0 +1,102 @@
+# GridInsight – Stromkosten & Tarife für Home Assistant
+
+Berechnet die tatsächlichen Stromkosten für **illwerke vkw**-Kunden im Netz der
+**Vorarlberger Energienetze** – inkl. aller verbrauchsabhängigen Netzentgelte
+und Abgaben – sowie die PV-Einspeisevergütung.
+
+## Tarifmodelle
+
+| Produkt | Energiepreis (netto) | Grundpreis |
+|---|---|---|
+| **Strom Duo** | 12,20 ct Normaltarif · 11,20 ct red. Sommertarif (1.4.–30.9., 10–16 Uhr) · Sonderrabatt −2,80 ct bis 31.3.2027 | 36,00 €/a |
+| **Strom Flex** | Phelix-AT Base Month (Ø 1.–15. Vormonat) × 1,1 + Aufschlag 1,20 ct (ab 1.6.2027: 1,24 ct) | 36,00 €/a (ab 1.6.2027: 37,20 €) |
+| **Strom Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) + 1,24 ct | 37,20 €/a |
+| **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
+| **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
+| **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
+| **PV-Einspeisetarif Öko+** (Bestand) | Fixpreis – **Werte selbst eintragen**, nur gültig mit Öko+ beim Bezug | – |
+
+**Netz Vorarlberg, NE 7 (2026, netto):** Netznutzung 4,96 ct (SNAP 3,97 ct im
+Sommerfenster mit Smart Meter) · Netzverlust 0,393 ct · Erneuerbaren-Förderbeitrag
+0,583 + 0,037 ct · Elektrizitätsabgabe 0,1 ct (2026) · Grundpreis 54 €/a · EFB-LP
+3,796 €/a · Förderpauschale 19,02 €/a · Messentgelt 1,60 €/Monat (Drehstrom).
+2025 ist ebenfalls hinterlegt (inkl. Doppeltarif). Alles zuzüglich 20 % USt.
+
+Kontrolle: Für Strom Duo Öko+ liefert die Engine 19,41 ct/kWh (Normal) bzw.
+17,02 ct/kWh (Sommer) brutto inkl. Netz und Abgaben sowie 158,42 €/a Fixkosten.
+Das deckt sich exakt mit dem Preisrechner auf vkw.at.
+
+Alle Werte stehen in `custom_components/gridinsight/tariff_data.yaml`. Jede
+Preisänderung ist eine Version mit Stichtag.
+
+## Sensoren
+
+| Sensor | Bedeutung |
+|---|---|
+| Energiepreis | aktueller Energiepreis (inkl. Öko+), €/kWh brutto |
+| Strompreis inkl. Nebenkosten | + Netznutzung, Netzverlust, Förderbeitrag, Elektrizitätsabgabe, €/kWh brutto |
+| Stromkosten heute / Monat / Jahr | Verbrauchskosten + anteilige Fixkosten, € brutto |
+| Jährliche Fixkosten | Grundpreis Energie + Netz-Grundpreis + Messentgelt + EFB-LP + Förderpauschale |
+| Kosten pro Stunde | aktuelle Leistung × Preis inkl. Nebenkosten (Attribut: inkl. Fixkosten) |
+| Verbrauchskosten gesamt | laufende Summe, geeignet für das Energie-Dashboard |
+| Einspeisevergütung / Erlös heute·Monat·Jahr / pro Stunde / gesamt | PV-Einspeisung |
+
+Die Attribute enthalten jeweils die Zerlegung nach Bestandteilen.
+
+## Installation
+
+1. `custom_components/gridinsight` nach `<config>/custom_components/` kopieren, HA neu starten.
+2. *Einstellungen → Geräte & Dienste → Integration hinzufügen → GridInsight*.
+3. Zähler wählen (z. B. `sensor.stromnetz_hausanschluss_bezug`,
+   `sensor.stromnetz_hausanschluss_einspeisung`, Leistung
+   `sensor.smart_meter_ts_65a_3_power_real`), Netz und Vertrag angeben.
+
+**Tarifwechsel:** Unter *Konfigurieren → Tarifwechsel Bezug/Einspeisung
+hinzufügen* ein neues Produkt mit Stichtag eintragen. Vergangene Zeiträume
+werden weiter mit dem alten Vertrag gerechnet.
+
+**Eigene Werte** (PV Öko+, fehlende Flex-Monate, Korrekturen):
+`gridinsight_tarife.example.yaml` als `<config>/gridinsight_tarife.yaml` ablegen
+und anpassen.
+
+## Marktdaten
+
+* EPEX Spot AT (¼-h): `api.energy-charts.info` (Fraunhofer ISE), ohne API-Key.
+  Alternativ kann ein vorhandener Spotpreis-Sensor gewählt werden.
+* Strom-Flex-Monatspreise: werden von vkw.at/strom-flex gelesen.
+* PV-Flex: wird von vkw.at/pv-einspeisetarif-flex gelesen. Der laufende Monat
+  ist erst im Folgemonat bekannt und wird bis dahin mit dem Vormonat geschätzt
+  (Attribut `geschaetzt`).
+
+## Rechnung nachrechnen
+
+**In HA:** Aktion `gridinsight.rechnung_berechnen` (von/bis). Sie rechnet aus der
+Langzeitstatistik der Zähler und liefert die Rechnungspositionen.
+
+**Ohne HA:**
+
+```bash
+python3 tools/rechnung.py --von 2026-04-01 --bis 2026-09-30 \
+  --vertrag 2026-04-01:strom_duo:oeko --kwh 1850 --kwh-sommer 420
+```
+
+Mehrere `--vertrag` für Tarifwechsel; `--csv` für ¼-h-Werte, `--json` für
+maschinenlesbare Ausgabe.
+
+## Offene Punkte
+
+* **2027:** Neue Netztarifstruktur (SNE-G-V). Die Elektrizitätsabgabe steigt
+  wieder auf 1,5 ct, die Erneuerbaren-Förderungen sollen ausgesetzt werden. Das
+  Preisblatt 2027 ist noch nicht veröffentlicht, deshalb gelten ab 1.1.2027
+  vorerst die Werte von 2026 weiter.
+* Strom-Flex-Börsenpreise Jänner–Juni 2026 sind nicht veröffentlicht. Sie
+  werden von der Rechnung übernommen.
+* Strom Dynamisch: Ob für Bestandskunden bis 31.5.2027 ebenfalls 1,20 ct gilt,
+  ist nicht belegt. Aktuell sind 1,24 ct hinterlegt.
+
+## Tests
+
+```bash
+pip install pytest-homeassistant-custom-component
+pytest
+```

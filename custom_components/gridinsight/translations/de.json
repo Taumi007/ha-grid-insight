@@ -1,0 +1,169 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GridInsight – Zähler",
+        "description": "Zählerstände (kWh, steigend) für Bezug und optional Einspeisung. Die Leistung (W) wird für 'Kosten pro Stunde' verwendet: positiv = Bezug, negativ = Einspeisung.",
+        "data": {
+          "name": "Name",
+          "import_sensor": "Zählerstand Bezug",
+          "export_sensor": "Zählerstand Einspeisung",
+          "power_sensor": "Leistung am Netzanschluss",
+          "power_invert": "Vorzeichen der Leistung umkehren"
+        }
+      },
+      "grid": {
+        "title": "Netz",
+        "description": "Netzgebiet und Zählerausstattung. Der Sommer-Niedertarif (Netz) und der reduzierte Sommertarif von Strom Duo gelten nur mit Smart Meter und Viertelstundenwerten.",
+        "data": {
+          "grid": "Netzgebiet",
+          "meter": "Zählertyp (Messentgelt)",
+          "grid_tariff": "Netztarif",
+          "smart_meter_15min": "Smart Meter mit 1/4-h-Werten (Opt-In)",
+          "feed_in_meter": "Messentgelt Einspeisezähler",
+          "spot_entity": "Externer Spotpreis-Sensor (optional, statt energy-charts.info)"
+        }
+      },
+      "supply": {
+        "title": "Stromliefervertrag",
+        "data": {
+          "product": "Produkt",
+          "oeko_plus": "Öko+ Upgrade",
+          "from": "Gültig ab"
+        }
+      },
+      "feed_in": {
+        "title": "PV-Einspeisevertrag",
+        "data": {
+          "product": "Einspeisetarif",
+          "from": "Gültig ab"
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "need_supply": "Mindestens ein Liefervertrag muss bestehen bleiben."
+    },
+    "step": {
+      "init": {
+        "title": "GridInsight",
+        "menu_options": {
+          "sensors": "Zähler & Leistung",
+          "grid": "Netz & Messung",
+          "add_supply": "Tarifwechsel Bezug hinzufügen (Stichtag)",
+          "add_feed_in": "Tarifwechsel Einspeisung hinzufügen (Stichtag)",
+          "remove_contract": "Vertrag entfernen"
+        }
+      },
+      "sensors": {
+        "title": "Zähler & Leistung",
+        "data": {
+          "import_sensor": "Zählerstand Bezug",
+          "export_sensor": "Zählerstand Einspeisung",
+          "power_sensor": "Leistung am Netzanschluss",
+          "power_invert": "Vorzeichen der Leistung umkehren"
+        }
+      },
+      "grid": {
+        "title": "Netz & Messung",
+        "data": {
+          "grid": "Netzgebiet",
+          "meter": "Zählertyp (Messentgelt)",
+          "grid_tariff": "Netztarif",
+          "smart_meter_15min": "Smart Meter mit 1/4-h-Werten (Opt-In)",
+          "feed_in_meter": "Messentgelt Einspeisezähler",
+          "spot_entity": "Externer Spotpreis-Sensor (optional)"
+        }
+      },
+      "add_supply": {
+        "title": "Neuer Liefervertrag ab Stichtag",
+        "description": "Ab dem Stichtag gilt dieses Produkt; vorherige Verträge bleiben für die Vergangenheit gültig.",
+        "data": {
+          "product": "Produkt",
+          "oeko_plus": "Öko+ Upgrade",
+          "from": "Gültig ab"
+        }
+      },
+      "add_feed_in": {
+        "title": "Neuer Einspeisevertrag ab Stichtag",
+        "data": {
+          "product": "Einspeisetarif",
+          "from": "Gültig ab"
+        }
+      },
+      "remove_contract": {
+        "title": "Verträge entfernen",
+        "data": {
+          "contracts": "Zu entfernende Verträge"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energiepreis": {
+        "name": "Energiepreis"
+      },
+      "strompreis_gesamt": {
+        "name": "Strompreis inkl. Nebenkosten"
+      },
+      "kosten_heute": {
+        "name": "Stromkosten heute"
+      },
+      "kosten_monat": {
+        "name": "Stromkosten Monat"
+      },
+      "kosten_jahr": {
+        "name": "Stromkosten Jahr"
+      },
+      "fixkosten_jahr": {
+        "name": "Jährliche Fixkosten"
+      },
+      "kosten_pro_stunde": {
+        "name": "Kosten pro Stunde"
+      },
+      "kosten_gesamt": {
+        "name": "Verbrauchskosten gesamt"
+      },
+      "einspeiseverguetung": {
+        "name": "Einspeisevergütung"
+      },
+      "erloes_heute": {
+        "name": "Einspeiseerlös heute"
+      },
+      "erloes_monat": {
+        "name": "Einspeiseerlös Monat"
+      },
+      "erloes_jahr": {
+        "name": "Einspeiseerlös Jahr"
+      },
+      "erloes_pro_stunde": {
+        "name": "Einspeiseerlös pro Stunde"
+      },
+      "erloes_gesamt": {
+        "name": "Einspeiseerlös gesamt"
+      }
+    }
+  },
+  "services": {
+    "rechnung_berechnen": {
+      "name": "Rechnung nachrechnen",
+      "description": "Berechnet die Stromrechnung für einen Zeitraum aus der Langzeitstatistik der Zähler (Antwort als Daten).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "GridInsight-Eintrag"
+        },
+        "von": {
+          "name": "Von",
+          "description": "Erster Tag (inklusive)"
+        },
+        "bis": {
+          "name": "Bis",
+          "description": "Letzter Tag (inklusive)"
+        }
+      }
+    }
+  }
+}

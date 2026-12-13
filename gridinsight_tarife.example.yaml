@@ -1,0 +1,35 @@
+# Eigene Tarifdaten / Korrekturen für die Integration "GridInsight".
+# Datei als  <HA-config>/gridinsight_tarife.yaml  ablegen und die Integration
+# neu laden.  Struktur wie custom_components/gridinsight/tariff_data.yaml,
+# alle Preise NETTO (ct/kWh bzw. €/Jahr).  Versionen mit gleichem "from"
+# überschreiben die eingebauten Werte, neue Stichtage werden ergänzt.
+
+feed_in_products:
+  pv_oeko_plus:
+    versions:
+      - from: 2024-01-01
+        price: 0.00        # <- ct/kWh laut Vertrag/Rechnung eintragen
+      # - from: 2026-01-01
+      #   price: 0.00
+
+supply_products:
+  strom_flex:
+    # Fehlende Monate (Börsenpreis Phelix-AT Base Month, ct/kWh) ergänzen:
+    index:
+      # "2026-01": 0.0
+      # "2026-02": 0.0
+    # Neukunden mit sofort neuem Aufschlag:
+    # versions:
+    #   - from: 2026-12-01
+    #     base_fee_year: 37.20
+    #     markup: 1.24
+    #     profile_factor: 1.1
+
+  # Beispiel für einen eigenen Fixpreis-Tarif (z.B. alter Tarif auf der Rechnung)
+  # strom_alt:
+  #   name: "Mein alter Tarif"
+  #   type: fixed
+  #   versions:
+  #     - from: 2025-01-01
+  #       base_fee_year: 36.00
+  #       energy: 12.00

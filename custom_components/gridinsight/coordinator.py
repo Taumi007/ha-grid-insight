@@ -1,0 +1,404 @@
+"""Coordinator: Marktdaten laden, Zählerstände verfolgen, Kosten aufsummieren."""
+
+from __future__ import annotations
+
+import logging
+from datetime import date, datetime, time, timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
+
+from .const import (
+    CONF_EXPORT_SENSOR,
+    CONF_FEED_IN_CONTRACTS,
+    CONF_FEED_IN_METER,
+    CONF_GRID,
+    CONF_GRID_TARIFF,
+    CONF_IMPORT_SENSOR,
+    CONF_METER,
+    CONF_POWER_INVERT,
+    CONF_POWER_SENSOR,
+    CONF_SMART_METER,
+    CONF_SPOT_ENTITY,
+    CONF_SUPPLY_CONTRACTS,
+    DEFAULT_GRID,
+    DOMAIN,
+)
+from .market import (
+    ENERGY_CHARTS_URL,
+    VKW_FLEX_URL,
+    VKW_PV_FLEX_URL,
+    MarketCache,
+    parse_energy_charts,
+    parse_flex_index,
+    parse_pv_flex_tariffs,
+)
+from .tariff import (
+    TZ,
+    Contract,
+    CustomerSettings,
+    FeedInPrice,
+    PriceUnavailable,
+    SupplyPrice,
+    TariffDB,
+    active_contract,
+    feed_in_price,
+    fixed_costs,
+    fixed_costs_between,
+    supply_price,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+STORE_VERSION = 1
+PERIODS = ("day", "month", "year")
+# Plausibilitätsgrenze für einen einzelnen Zählersprung (z.B. nach Zählertausch)
+MAX_STEP_KWH = 200.0
+
+
+def period_key(period: str, local: datetime) -> str:
+    if period == "day":
+        return local.date().isoformat()
+    if period == "month":
+        return f"{local.year:04d}-{local.month:02d}"
+    if period == "year":
+        return f"{local.year:04d}"
+    return "all"
+
+
+def period_start(period: str, local: datetime) -> datetime:
+    if period == "day":
+        return datetime.combine(local.date(), time.min, TZ)
+    if period == "month":
+        return datetime(local.year, local.month, 1, tzinfo=TZ)
+    return datetime(local.year, 1, 1, tzinfo=TZ)
+
+
+def _empty_acc(key: str) -> dict[str, Any]:
+    return {"key": key, "kwh": 0.0, "net": {}, "gross": 0.0}
+
+
+def settings_from_options(options: dict) -> CustomerSettings:
+    return CustomerSettings(
+        grid=options.get(CONF_GRID, DEFAULT_GRID),
+        meter=options.get(CONF_METER, "drehstrom"),
+        grid_tariff=options.get(CONF_GRID_TARIFF, "et"),
+        smart_meter_15min=options.get(CONF_SMART_METER, True),
+        feed_in_meter=options.get(CONF_FEED_IN_METER, "none"),
+    )
+
+
+class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Berechnet Preise und summiert Kosten aus Zählerständen."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, db: TariffDB) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(minutes=1),
+        )
+        self.db = db
+        self.opts = dict(entry.options)
+        self.settings = settings_from_options(self.opts)
+        self.supply_contracts = [Contract.from_dict(c) for c in self.opts.get(CONF_SUPPLY_CONTRACTS, [])]
+        self.feed_in_contracts = [Contract.from_dict(c) for c in self.opts.get(CONF_FEED_IN_CONTRACTS, [])]
+        self.market = MarketCache()
+        self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
+        self._fetched: dict[str, datetime] = {}
+        self._unsubs: list = []
+        self.power_kw: float | None = None
+
+    # ------------------------------------------------------------------
+    # Lebenszyklus
+    # ------------------------------------------------------------------
+    @property
+    def has_feed_in(self) -> bool:
+        return bool(self.opts.get(CONF_EXPORT_SENSOR)) and bool(self.feed_in_contracts)
+
+    def _uses(self, kind: str, ptype: str) -> bool:
+        contracts = self.supply_contracts if kind == "supply" else self.feed_in_contracts
+        products = self.db.supply_products() if kind == "supply" else self.db.feed_in_products()
+        return any(products.get(c.product, {}).get("type") == ptype for c in contracts)
+
+    async def async_setup(self) -> None:
+        stored = await self._store.async_load()
+        if stored:
+            self._state.update({k: v for k, v in stored.items() if k in ("last", "acc")})
+            self.market.load_dict(stored.get("market"))
+        tracked = [e for e in (self.opts.get(CONF_IMPORT_SENSOR), self.opts.get(CONF_EXPORT_SENSOR)) if e]
+        self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._on_energy_change))
+        if power := self.opts.get(CONF_POWER_SENSOR):
+            self._unsubs.append(async_track_state_change_event(self.hass, [power], self._on_power_change))
+            self._read_power(self.hass.states.get(power))
+        # Startwerte übernehmen (ohne Kostenbuchung, falls kein gespeicherter Stand)
+        for kind, entity in (("import", self.opts.get(CONF_IMPORT_SENSOR)), ("export", self.opts.get(CONF_EXPORT_SENSOR))):
+            if entity:
+                self._handle_reading(kind, self.hass.states.get(entity))
+
+    async def async_shutdown(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        await self._store.async_save(self._store_data())
+        await super().async_shutdown()
+
+    def _store_data(self) -> dict[str, Any]:
+        return {**self._state, "market": self.market.as_dict()}
+
+    def _schedule_save(self) -> None:
+        self._store.async_delay_save(self._store_data, 60)
+
+    # ------------------------------------------------------------------
+    # Zählerstände
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _to_kwh(state) -> float | None:
+        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
+            return None
+        try:
+            value = float(state.state)
+        except ValueError:
+            return None
+        unit = (state.attributes.get("unit_of_measurement") or "kWh").lower()
+        if unit == "wh":
+            value /= 1000
+        elif unit == "mwh":
+            value *= 1000
+        return value
+
+    @callback
+    def _on_energy_change(self, event: Event[EventStateChangedData]) -> None:
+        entity = event.data["entity_id"]
+        kind = "import" if entity == self.opts.get(CONF_IMPORT_SENSOR) else "export"
+        if self._handle_reading(kind, event.data["new_state"]):
+            self._schedule_save()
+            self.async_set_updated_data(self._snapshot())
+
+    def _handle_reading(self, kind: str, state) -> bool:
+        value = self._to_kwh(state)
+        if value is None:
+            return False
+        last = self._state["last"].get(kind)
+        self._state["last"][kind] = value
+        if last is None:
+            return False
+        delta = value - last
+        if delta <= 0:
+            if delta < 0:
+                _LOGGER.info("%s: Zählerstand gesunken (%s -> %s), werte als Reset", kind, last, value)
+            return False
+        if delta > MAX_STEP_KWH:
+            _LOGGER.warning("%s: Sprung von %.1f kWh ignoriert", kind, delta)
+            return False
+        self._book(kind, delta, dt_util.now())
+        return True
+
+    def _book(self, kind: str, kwh: float, when: datetime) -> None:
+        local = when.astimezone(TZ)
+        accs = self._state["acc"][kind]
+        try:
+            if kind == "import":
+                price = supply_price(
+                    self.db, when, self.supply_contracts, self.settings, self.market, allow_missing_energy=True
+                )
+                if price.energy_missing:
+                    _LOGGER.warning("Energiepreis fehlt (%s) – nur Netz/Abgaben gebucht", price.energy_missing)
+                comps = {k: kwh * v / 100 for k, v in price.components().items()}
+                gross = price.gross(sum(comps.values()))
+            else:
+                fp = feed_in_price(self.db, when, self.feed_in_contracts, self.supply_contracts, self.market)
+                comps = {"verguetung": kwh * fp.price / 100}
+                gross = comps["verguetung"]
+        except PriceUnavailable as err:
+            _LOGGER.debug("Keine Kostenbuchung für %s: %s", kind, err)
+            comps, gross = {}, 0.0
+        for period in (*PERIODS, "total"):
+            key = period_key(period, local)
+            acc = accs.get(period)
+            if not acc or acc.get("key") != key:
+                acc = accs[period] = _empty_acc(key)
+            acc["kwh"] += kwh
+            acc["gross"] += gross
+            for comp, value in comps.items():
+                acc["net"][comp] = acc["net"].get(comp, 0.0) + value
+
+    def acc(self, kind: str, period: str, now: datetime | None = None) -> dict[str, Any]:
+        local = (now or dt_util.now()).astimezone(TZ)
+        acc = self._state["acc"][kind].get(period)
+        key = period_key(period, local)
+        if not acc or acc.get("key") != key:
+            return _empty_acc(key)
+        return acc
+
+    # ------------------------------------------------------------------
+    # Leistung
+    # ------------------------------------------------------------------
+    @callback
+    def _on_power_change(self, event: Event[EventStateChangedData]) -> None:
+        self._read_power(event.data["new_state"])
+        self.async_set_updated_data(self._snapshot())
+
+    def _read_power(self, state) -> None:
+        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            self.power_kw = None
+            return
+        try:
+            value = float(state.state)
+        except ValueError:
+            self.power_kw = None
+            return
+        unit = (state.attributes.get("unit_of_measurement") or "W").lower()
+        kw = value / 1000 if unit == "w" else value * 1000 if unit == "mw" else value
+        self.power_kw = -kw if self.opts.get(CONF_POWER_INVERT) else kw
+
+    # ------------------------------------------------------------------
+    # Marktdaten
+    # ------------------------------------------------------------------
+    def _due(self, key: str, every: timedelta) -> bool:
+        last = self._fetched.get(key)
+        return last is None or dt_util.utcnow() - last >= every
+
+    async def _fetch_text(self, url: str) -> str:
+        session = async_get_clientsession(self.hass)
+        async with session.get(url, timeout=30) as resp:
+            resp.raise_for_status()
+            return await resp.text()
+
+    async def fetch_spot(self, start: date, end: date) -> None:
+        session = async_get_clientsession(self.hass)
+        params = {"bzn": "AT", "start": start.isoformat(), "end": end.isoformat()}
+        async with session.get(ENERGY_CHARTS_URL, params=params, timeout=30) as resp:
+            resp.raise_for_status()
+            payload = await resp.json(content_type=None)
+        self.market.add_spot(parse_energy_charts(payload))
+
+    async def _refresh_market(self) -> None:
+        now = dt_util.now().astimezone(TZ)
+        needs_spot = self._uses("supply", "spot") or self._uses("feed_in", "spot")
+        if spot_entity := self.opts.get(CONF_SPOT_ENTITY):
+            self.market.spot_override = self._spot_from_entity(spot_entity)
+        elif needs_spot:
+            last = self.market.spot_last
+            have_tomorrow = last is not None and last.astimezone(TZ).date() > now.date()
+            missing_now = self.market.spot(now) is None
+            if (missing_now or (not have_tomorrow and now.hour >= 13)) and self._due("spot", timedelta(minutes=20)):
+                self._fetched["spot"] = dt_util.utcnow()
+                try:
+                    await self.fetch_spot(now.date() - timedelta(days=1), now.date() + timedelta(days=1))
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Spotpreise konnten nicht geladen werden: %s", err)
+
+        if self._uses("supply", "monthly_index") and self._due("flex", timedelta(hours=6)):
+            self._fetched["flex"] = dt_util.utcnow()
+            try:
+                values = parse_flex_index(await self._fetch_text(VKW_FLEX_URL))
+                if values:
+                    for product in {c.product for c in self.supply_contracts}:
+                        if self.db.supply_products().get(product, {}).get("type") == "monthly_index":
+                            self.market.set_index("supply", product, values)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Strom-Flex-Preise konnten nicht geladen werden: %s", err)
+
+        if self._uses("feed_in", "monthly_index") and self._due("pv_flex", timedelta(hours=6)):
+            self._fetched["pv_flex"] = dt_util.utcnow()
+            try:
+                tariffs = parse_pv_flex_tariffs(await self._fetch_text(VKW_PV_FLEX_URL))
+                for product in {c.product for c in self.feed_in_contracts}:
+                    pdef = self.db.feed_in_products().get(product, {})
+                    if pdef.get("type") != "monthly_index":
+                        continue
+                    index = {}
+                    for month, tariff in tariffs.items():
+                        version = self.db.version_at(pdef["versions"], date.fromisoformat(month + "-01"))
+                        index[month] = tariff + float((version or {}).get("deduction", 0.0))
+                    self.market.set_index("feed_in", product, index)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("PV-Flex-Tarife konnten nicht geladen werden: %s", err)
+
+    def _spot_from_entity(self, entity_id: str) -> float | None:
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            return None
+        try:
+            value = float(state.state)
+        except ValueError:
+            return None
+        unit = (state.attributes.get("unit_of_measurement") or "").replace(" ", "").lower()
+        if unit in ("eur/mwh", "€/mwh"):
+            return value / 10
+        if unit in ("eur/kwh", "€/kwh"):
+            return value * 100
+        return value  # ct/kWh
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        await self._refresh_market()
+        self._schedule_save()
+        return self._snapshot()
+
+    # ------------------------------------------------------------------
+    # Momentaufnahme für die Sensoren
+    # ------------------------------------------------------------------
+    def _snapshot(self) -> dict[str, Any]:
+        now = dt_util.now()
+        local = now.astimezone(TZ)
+        data: dict[str, Any] = {"now": local}
+
+        price: SupplyPrice | None = None
+        try:
+            price = supply_price(self.db, now, self.supply_contracts, self.settings, self.market)
+        except PriceUnavailable as err:
+            data["supply_error"] = str(err)
+        data["supply"] = price
+
+        fc = fixed_costs(self.db, local.date(), self.supply_contracts, self.settings, self.has_feed_in)
+        data["fixed"] = fc
+
+        periods: dict[str, Any] = {}
+        for period in PERIODS:
+            start = period_start(period, local)
+            comps, fixed_net, fixed_gross = fixed_costs_between(
+                self.db, start, now, self.supply_contracts, self.settings, self.has_feed_in
+            )
+            acc = self.acc("import", period, now)
+            periods[period] = {
+                "start": start,
+                "kwh": acc["kwh"],
+                "variable_gross": acc["gross"],
+                "variable_net": acc["net"],
+                "fixed_gross": fixed_gross,
+                "fixed_net": comps,
+                "total_gross": acc["gross"] + fixed_gross,
+            }
+        data["periods"] = periods
+        data["import_total"] = self._state["acc"]["import"].get("total", _empty_acc("all"))
+
+        if self.opts.get(CONF_EXPORT_SENSOR) and self.feed_in_contracts:
+            fp: FeedInPrice | None = None
+            try:
+                fp = feed_in_price(self.db, now, self.feed_in_contracts, self.supply_contracts, self.market)
+            except PriceUnavailable as err:
+                data["feed_in_error"] = str(err)
+            data["feed_in"] = fp
+            data["feed_in_periods"] = {
+                period: {
+                    "start": period_start(period, local),
+                    "kwh": self.acc("export", period, now)["kwh"],
+                    "revenue": self.acc("export", period, now)["gross"],
+                }
+                for period in PERIODS
+            }
+            data["export_total"] = self._state["acc"]["export"].get("total", _empty_acc("all"))
+        data["power_kw"] = self.power_kw
+        data["contract"] = active_contract(self.supply_contracts, local.date())
+        data["feed_in_contract"] = active_contract(self.feed_in_contracts, local.date())
+        return data

@@ -1,0 +1,204 @@
+# ---------------------------------------------------------------------------
+# VKW / Vorarlberg Netz – Tarifdaten
+#
+# ALLE Preise NETTO (ohne USt).  Arbeitspreise in ct/kWh, Jahrespreise in €/Jahr,
+# Monatspreise in €/Monat.  Die USt wird separat über "vat" aufgeschlagen.
+#
+# Jede Preisänderung ist eine neue "version" mit Stichtag "from" (gültig ab
+# 00:00 Uhr österreichischer Zeit).  Eine Version gilt bis zur nächsten.
+# Eigene Ergänzungen/Korrekturen NICHT hier, sondern in
+#   <config>/gridinsight_tarife.yaml
+# eintragen (gleiche Struktur, wird beim Laden darübergelegt).
+#
+# Quellen (abgerufen 13.12.2026):
+#   vkw Produktblatt Strom Duo (04/2026), Strom Flex, Strom Dynamisch,
+#   vkw.at/strom-flex (Preisverlauf), vkw.at/pv-einspeisetarif-flex,
+#   vkw.at/einspeisetarif-dynamisch, vkw.at/produkte/strom/oekoplus,
+#   Vorarlberg Netz Preisblatt NNE 2025 + 2026, Messpreise 2025 + 2026,
+#   Elektrizitätsabgabe 2026 (BGBl., 0,1 ct/kWh für Haushalte, befristet 2026)
+# ---------------------------------------------------------------------------
+
+vat:
+  - from: 2000-01-01
+    rate: 0.20
+
+# Zeitfenster (österreichische Ortszeit).  end ist exklusiv.
+windows:
+  summer_midday:            # 1.4. – 30.9., 10–16 Uhr
+    months: [4, 5, 6, 7, 8, 9]
+    start: "10:00"
+    end: "16:00"
+
+# ---------------------------------------------------------------------------
+# Stromlieferung (Energie) – illwerke vkw
+# ---------------------------------------------------------------------------
+supply_products:
+
+  strom_duo:
+    name: "vkw Strom Duo (reduzierter Sommertarif)"
+    type: time_window          # Normaltarif + reduzierter Preis im Fenster
+    window: summer_midday
+    window_requires_smart_meter: true   # ohne 1/4-h-Werte alles Normaltarif
+    versions:
+      - from: 2026-04-01
+        base_fee_year: 36.00
+        energy: 12.20          # Normaltarif
+        energy_window: 11.20   # reduzierter Sommertarif 1.4.–30.9. 10–16 Uhr
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -2.80
+            until: 2027-03-31  # inklusive
+
+  strom_flex:
+    name: "vkw Strom Flex (monatlicher Preis)"
+    type: monthly_index
+    # Verbrauchspreis = Phelix-AT Base Month (Mittel 1.–15. des Vormonats)
+    #                   x Lastprofil-Faktor + Aufschlag
+    # Laut vkw-Preisrechner: "Bis einschließlich 31. Mai 2027 gelten der
+    # bisherige Grundpreis von 43,20 €/Jahr und der Aufschlag von 1,44 ct/kWh"
+    # (brutto) – ab 1.6.2027 die Werte laut Produktblatt (VPI-Anpassung).
+    # Neukunden mit Vertragsbeginn ab Herbst 2026 haben ggf. sofort die neuen
+    # Werte -> in gridinsight_tarife.yaml überschreiben.
+    versions:
+      - from: 2025-01-01
+        base_fee_year: 36.00
+        markup: 1.20
+        profile_factor: 1.1
+      - from: 2027-06-01
+        base_fee_year: 37.20
+        markup: 1.24
+        profile_factor: 1.1
+    # Börsenpreis je Liefermonat in ct/kWh (= €/MWh / 10).  Wird zusätzlich
+    # laufend von vkw.at/strom-flex gelesen.
+    index:
+      "2025-04": 8.0914
+      "2026-07": 10.2846
+      "2026-08": 11.4340
+      "2026-09": 14.7187
+      "2026-10": 18.1883
+      "2026-11": 21.2734
+      "2026-12": 24.8530
+
+  strom_dynamisch:
+    name: "vkw Strom Dynamisch (1/4-h EPEX Spot AT)"
+    type: spot
+    versions:
+      - from: 2025-01-01
+        base_fee_year: 37.20
+        markup: 1.24
+
+# Zusatzoptionen
+options:
+  oeko_plus:
+    name: "Öko+ Upgrade"
+    versions:
+      - from: 2020-01-01
+        surcharge: 0.70        # 0,84 ct/kWh brutto
+
+# ---------------------------------------------------------------------------
+# PV-Einspeisung – illwerke vkw  (Vergütung netto, private Einspeiser ohne UID
+# erhalten keine USt)
+# ---------------------------------------------------------------------------
+feed_in_products:
+
+  pv_flex:
+    name: "PV-Einspeisetarif Flex (Referenzmarktwert PV)"
+    type: monthly_index
+    # Vergütung = Referenzmarktwert PV (EAG §13) – Abschlag.  Wird erst im
+    # Folgemonat bekannt; bis dahin Schätzung mit letztem bekannten Wert.
+    versions:
+      - from: 2026-01-01
+        deduction: 0.62
+    # Referenzmarktwert PV in ct/kWh (veröffentlichter Tarif + 0,62)
+    index:
+      "2025-12": 11.28
+      "2026-01": 13.97
+      "2026-02": 8.18
+      "2026-03": 5.96
+      "2026-04": 1.72
+      "2026-05": 3.78
+      "2026-06": 5.57
+      "2026-07": 6.87
+      "2026-08": 9.44
+      "2026-09": 10.55
+      "2026-10": 17.73
+      "2026-11": 25.25
+
+  pv_dynamisch:
+    name: "PV-Einspeisetarif Dynamisch (1/4-h EPEX Spot AT)"
+    type: spot
+    versions:
+      - from: 2026-01-01
+        deduction: 0.62
+
+  pv_oeko_plus:
+    name: "Strom PV-Einspeisetarif Öko+ (Bestandstarif)"
+    type: fixed
+    requires_supply_option: oeko_plus   # nur gültig mit Öko+ beim Bezug
+    # TODO: Werte aus Vertrag/Rechnung eintragen (in gridinsight_tarife.yaml)
+    versions:
+      - from: 2020-01-01
+        price: 0.0
+
+# ---------------------------------------------------------------------------
+# Netz + Abgaben – Vorarlberger Energienetze GmbH, Netzebene 7,
+# nicht gemessene Leistung (Haushalt)
+# ---------------------------------------------------------------------------
+grids:
+
+  vorarlberg_ne7:
+    name: "Vorarlberg Netz – Netzebene 7 (nicht gemessene Leistung)"
+    versions:
+
+      - from: 2025-01-01
+        base_fee_year: 48.00             # Netznutzung Grundpreis
+        energy: 5.40                     # Netznutzung Arbeitspreis Eintarif
+        double_tariff:                   # Doppeltarifzähler (Sommer = Winter)
+          day: 5.50                      # 06–22 Uhr
+          night: 4.43                    # 22–06 Uhr
+          day_start: "06:00"
+          day_end: "22:00"
+        loss: 0.485                      # Netzverlustentgelt
+        efb_base_year: 4.695             # Erneuerbaren-Förderbeitrag zum LP (€/ZP/Jahr)
+        efb_energy: 0.737                # Erneuerbaren-Förderbeitrag zum AP
+        efb_loss: 0.059                  # Erneuerbaren-Förderbeitrag zum NVE
+        efp_year: 19.02                  # Erneuerbaren-Förderpauschale
+        electricity_tax: 1.5             # Elektrizitätsabgabe
+        metering_month:
+          wechselstrom: 0.60
+          drehstrom: 1.60
+
+      - from: 2026-01-01
+        base_fee_year: 54.00
+        energy: 4.96
+        summer_low:                      # SNAP, nur mit Smart Meter + 1/4-h-Werten
+          window: summer_midday
+          energy: 3.97
+        double_tariff:                   # endet 31.3.2026, danach Eintarif
+          day: 5.20
+          night: 4.60
+          day_start: "06:00"
+          day_end: "22:00"
+          until: 2026-03-31
+        loss: 0.393
+        efb_base_year: 3.796
+        efb_energy: 0.583
+        efb_loss: 0.037
+        efp_year: 19.02
+        electricity_tax: 0.1             # Haushalte, befristet auf 2026
+        metering_month:
+          wechselstrom: 0.60
+          drehstrom: 1.60
+
+      # 2027: Neue Netztarifstruktur (SNE-G-V), Elektrizitätsabgabe laut
+      # Gesetz wieder 1,5 ct/kWh, Erneuerbaren-Förderungen 2027 laut
+      # Regierung ausgesetzt.  Preisblatt 2027 noch nicht veröffentlicht –
+      # bitte ergänzen, sobald verfügbar.
+
+# Messpreis für die Einspeiseanlage bei Überschusseinspeisung (€/Monat netto).
+# Wird nur verrechnet, wenn die Einspeisung einen eigenen Zähler hat – beim
+# Smart Meter mit Bezug+Einspeisung in einem Gerät üblicherweise nicht.
+feed_in_metering_month:
+  none: 0.0
+  wechselstrom: 0.60     # Wirkarbeit, Einspeiser über Wechselrichter bis 5 kWp
+  drehstrom: 1.60

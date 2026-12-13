@@ -1,0 +1,15 @@
+rechnung_berechnen:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gridinsight
+    von:
+      required: true
+      selector:
+        date:
+    bis:
+      required: true
+      selector:
+        date:
