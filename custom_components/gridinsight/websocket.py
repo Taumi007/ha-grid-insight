@@ -305,11 +305,14 @@ def _add_months(d: date, n: int) -> date:
 
 
 def _split_invoice(invoice) -> dict[str, float]:
-    """Brutto € je Kategorie: Arbeitspreise je Gruppe, Grundpreise extra."""
+    """Brutto € je Kategorie: Arbeitspreise je Gruppe, Grundpreise extra.
+    Stromkostenzuschüsse (umsatzsteuerfrei, negativ) unter "zuschuss"."""
     vat = 1 + invoice.vat_rate
-    out = {"energie": 0.0, "netz": 0.0, "abgaben": 0.0, "grundpreise": 0.0}
+    out = {"energie": 0.0, "netz": 0.0, "abgaben": 0.0, "grundpreise": 0.0, "zuschuss": 0.0}
     for line in invoice.lines:
-        if line.unit != "kWh":
+        if line.group == "Zuschuss":
+            out["zuschuss"] += line.net
+        elif line.unit != "kWh":
             out["grundpreise"] += line.net * vat
         else:
             out[{"Energie": "energie", "Netz": "netz", "Abgaben": "abgaben"}[line.group]] += line.net * vat
@@ -394,7 +397,7 @@ def default_compare_start(coordinator: GridInsightCoordinator, today: date) -> d
     Preisen bepreist sind (sonst wäre der Vergleich zur Hälfte geschätzt)."""
     start = _add_months(_month_start(today), -11)
     for pdef in coordinator.db.supply_products().values():
-        if pdef.get("type") in ("fixed", "time_window"):
+        if pdef.get("type") in ("fixed", "time_window") and pdef.get("compare", True):
             firsts = [date.fromisoformat(str(v["from"])) for v in pdef.get("versions", [])]
             if firsts:
                 start = max(start, min(firsts))
@@ -410,7 +413,8 @@ async def compare(hass: HomeAssistant, coordinator: GridInsightCoordinator, von:
     start = datetime.combine(von, time.min, TZ)
     end = min(datetime.combine(bis + timedelta(days=1), time.min, TZ), now)
     rows, notes = await _history(hass, coordinator, start, end)
-    products = list(db.supply_products())
+    # nur Produkte, die man heute abschließen bzw. vergleichen kann
+    products = [p for p, pdef in db.supply_products().items() if pdef.get("compare", True)]
     market, spot_notes = await coordinator.history_market(von, end.date(), _uses_spot(coordinator, products))
     hourly = HourlyMarket(market)
     current = sorted(coordinator.supply_contracts, key=lambda c: c.start)

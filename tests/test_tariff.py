@@ -13,13 +13,13 @@ from tariff import (  # noqa: E402
     TZ,
     Contract,
     CustomerSettings,
-    MarketData,
     PriceUnavailable,
     TariffDB,
     calculate_period,
     feed_in_price,
     feed_in_split,
     fixed_costs,
+    cent,
     supply_price,
 )
 
@@ -178,10 +178,19 @@ def test_real_invoice_june_2026_tagnacht(db):
     USt 8,37 (von 41,87) + 12,33 (von 61,63) / brutto 124,20."""
     c = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
     imports = []
-    for day in range(1, 31):
+    for day in range(1, 31):     # Rechnung: Tagstrom 260, Nachtstrom 305 kWh
         imports.append((t(2026, 6, day, 12), 33.3 / 30))
-        imports.append((t(2026, 6, day, 20), 531.7 / 30))
+        imports.append((t(2026, 6, day, 8), 226.7 / 30))
+        imports.append((t(2026, 6, day, 2), 305 / 30))
     inv = calculate_period(db, t(2026, 6, 1), t(2026, 7, 1), imports, c, S)
+    assert [(l.label, round(l.quantity), l.rate, cent(l.net)) for l in inv.lines if l.group == "Energie" and l.unit == "kWh"] == [
+        ("Verbrauchspreis Energie – Nacht", 305, 15.75, 48.04),
+        ("Verbrauchspreis Energie – Tag", 260, 17.90, 46.54),
+        ("Öko+ Aufpreis – Nacht", 305, 0.70, 2.14),
+        ("Öko+ Aufpreis – Tag", 260, 0.70, 1.82),
+        ("Sonderrabatt – Nacht", 305, -5.85, -17.84),
+        ("Sonderrabatt – Tag", 260, -8.00, -20.80),
+    ]
     assert inv.groups == {"Energie": 61.63, "Netz": 35.93, "Abgaben": 5.94}
     assert inv.vat_bases == {"Energie": 61.63, "Netz": 41.87}
     assert inv.net == 103.50
@@ -245,3 +254,127 @@ def test_feed_in_switch_2027_2028(db):
     supply = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
     assert feed_in_price(db, t(2027, 6, 1, 12), feed, supply).price == 7.00
     assert feed_in_price(db, t(2028, 2, 1, 12), feed, supply).product == "pv_flex"
+
+
+# ---------------------------------------------------------------------------
+# Reale Rechnungen 2024–2026 nachgerechnet (nur Mengen und Beträge)
+# ---------------------------------------------------------------------------
+
+DT = CustomerSettings(grid_tariff="dt")
+MBS = [Contract(date(2021, 3, 20), "mbs_tagnacht")]
+VKW = MBS + [Contract(date(2025, 11, 1), "strom_tagnacht", True)]
+
+
+def tagnacht(year, month, tag, nacht):
+    """Monatsmengen gleichmäßig auf die Tage verteilt: Tagstrom um 10 Uhr,
+    Nachtstrom um 2 Uhr (beides eindeutig im jeweiligen Zählwerk)."""
+    first = date(year, month, 1)
+    days = ((date(year + month // 12, month % 12 + 1, 1)) - first).days
+    out = []
+    for day in range(1, days + 1):
+        out.append((t(year, month, day, 10), tag / days))
+        out.append((t(year, month, day, 2), nacht / days))
+    return out
+
+
+def month_inv(db, year, month, tag, nacht, contracts):
+    nxt = (year + month // 12, month % 12 + 1)
+    return calculate_period(db, t(year, month, 1), t(*nxt, 1), tagnacht(year, month, tag, nacht), contracts, DT)
+
+
+def test_tagstrom_window(db):
+    assert db.window_active("tagstrom_ht", t(2025, 12, 6, 12, 59))       # Samstag
+    assert not db.window_active("tagstrom_ht", t(2025, 12, 6, 13, 0))
+    assert db.window_active("tagstrom_ht", t(2025, 12, 7, 21, 59))       # Sonntag
+    assert not db.window_active("tagstrom_ht", t(2025, 12, 8, 5, 59))    # Montag
+
+
+def test_mbs_december_2024(db):
+    """mbs Strom TagNacht 12/2024: Tag 825, Nacht 575 kWh, beide Zuschüsse,
+    eine USt-Zeile.  Rechnung brutto 220,55 €."""
+    inv = month_inv(db, 2024, 12, 825, 575, MBS)
+    assert inv.groups == {"Energie": 149.01, "Netz": 69.71, "Abgaben": 1.40, "Zuschuss": -43.59}
+    subsidies = {l.label: (round(l.rate, 4), round(l.net, 2)) for l in inv.lines if l.group == "Zuschuss"}
+    assert subsidies == {
+        "Stromkostenzuschuss Bund": (-0.6436, -1.59),
+        "Stromkostenzuschuss Land Vorarlberg": (-3.0, -42.0),
+    }
+    assert inv.vat_bases == {"Gesamt": 220.12}
+    assert inv.net == 176.53
+    assert inv.vat == 44.02
+    assert inv.gross == 220.55
+
+
+def test_mbs_march_2025(db):
+    """Nur noch Landeszuschuss, EAG und Elektrizitätsabgabe wieder voll."""
+    inv = month_inv(db, 2025, 3, 477, 506, MBS)
+    assert inv.groups == {"Energie": 102.96, "Netz": 60.15, "Abgaben": 24.59, "Zuschuss": -29.49}
+    assert inv.net == 158.21
+    assert inv.vat == 37.54
+
+
+def test_mbs_april_august_2024(db):
+    """Fünfmonatsrechnung mit Preiswechsel 1.7.2024 (Rabatt -5,00 -> -6,50):
+    Bundeszuschuss in zwei Abschnitten (723 kWh à 1,9633 ct, 493 kWh à 0,3872 ct)."""
+    imports = []
+    for month, tag, nacht in ((4, 305, 387), (5, 195, 283), (6, 195, 299), (7, 228, 344), (8, 286, 428)):
+        imports += tagnacht(2024, month, tag, nacht)
+    inv = calculate_period(db, t(2024, 4, 1), t(2024, 9, 1), imports, MBS, DT)
+    assert inv.groups == {"Energie": 332.65, "Netz": 151.22, "Abgaben": 2.95, "Zuschuss": -104.61}
+    subsidies = [(l.label.split()[-1], round(l.quantity), l.rate, cent(l.net)) for l in inv.lines if l.group == "Zuschuss"]
+    assert subsidies == [
+        ("Bund", 723, -1.9633, -14.20),
+        ("Bund", 493, -0.3872, -1.91),
+        ("Vorarlberg", 2950, -3.0, -88.50),
+    ]
+
+
+# vkw Strom TagNacht Öko+ (Energie) + Vorarlberg Netz (Doppeltarif):
+# (Monat, Energie Tag, Nacht, Netz HT, NT, Energie €, Netz €, Abgaben €)
+VKW_BILLS = [
+    (2025, 11, 619, 604, 644, 579, 126.94, 73.51, 30.03),
+    (2025, 12, 772, 629, 791, 610, 146.56, 84.06, 34.20),
+    (2026, 1, 669, 589, 718, 541, 131.26, 74.42, 11.01),
+    (2026, 2, 627, 545, 632, 540, 122.33, 68.83, 10.18),
+    (2026, 3, 585, 484, 542, 527, 112.18, 63.86, 9.64),
+]
+
+
+@pytest.mark.parametrize(("year", "month", "e_tag", "e_nacht", "ht", "nt", "energie", "netz", "abgaben"), VKW_BILLS)
+def test_vkw_tagnacht_bills(db, year, month, e_tag, e_nacht, ht, nt, energie, netz, abgaben):
+    """vkw teilt die Energie etwas anders in Tag/Nacht auf als der
+    Netzbetreiber; mit der jeweiligen Aufteilung stimmt jede Gruppe exakt."""
+    by_energy = month_inv(db, year, month, e_tag, e_nacht, VKW)
+    by_grid = month_inv(db, year, month, ht, nt, VKW)
+    assert by_energy.groups["Energie"] == energie
+    assert by_grid.groups["Netz"] == netz
+    assert by_grid.groups["Abgaben"] == abgaben
+    # mit nur einer Messreihe (Netz-HT/NT) liegt die Energie höchstens ~1 € daneben
+    assert by_grid.groups["Energie"] == pytest.approx(energie, abs=1.2)
+    assert "Zuschuss" not in by_grid.groups
+    assert set(by_grid.vat_bases) == {"Energie", "Netz"}
+
+
+def test_double_tariff_metering(db):
+    c = VKW
+    assert fixed_costs(db, date(2026, 3, 31), c, DT).metering == pytest.approx(31.20)
+    assert fixed_costs(db, date(2026, 4, 1), c, DT).metering == pytest.approx(19.20)
+    assert fixed_costs(db, date(2026, 3, 31), c, S).metering == pytest.approx(19.20)
+    # Einspeisezähler nur, solange ein Einspeisevertrag läuft
+    pv = CustomerSettings(grid_tariff="dt", feed_in_meter="drehstrom")
+    feed = [Contract(date(2023, 7, 25), "pv_standard")]
+    assert fixed_costs(db, date(2023, 7, 24), c, pv, feed).feed_in_metering == 0
+    assert fixed_costs(db, date(2023, 7, 25), c, pv, feed).feed_in_metering == pytest.approx(19.20)
+
+
+def test_single_tariff_before_2025_unknown(db):
+    with pytest.raises(PriceUnavailable):
+        supply_price(db, t(2024, 6, 1, 12), MBS, S)
+    assert supply_price(db, t(2024, 6, 1, 12), MBS, DT).grid_band == "tag"
+
+
+def test_pv_standard_bonus_history(db):
+    feed = [Contract(date(2023, 7, 25), "pv_standard")]
+    assert feed_in_price(db, t(2023, 8, 1, 12), feed, MBS).price == 22.00
+    assert feed_in_price(db, t(2024, 8, 1, 12), feed, MBS).price == 13.00
+    assert feed_in_price(db, t(2025, 8, 1, 12), feed, MBS).price == 8.00

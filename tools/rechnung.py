@@ -100,11 +100,15 @@ class CsvSpot:
         return None
 
 
-def spread(von: date, bis: date, kwh_normal: float, kwh_summer: float, db: TariffDB) -> list:
+def spread(von: date, bis: date, kwh_normal: float, kwh_summer: float, db: TariffDB, kwh_night: float = 0.0) -> list:
+    """Mengen gleichmäßig auf die Tage verteilen: Normal-/Tagstrom um 8 Uhr,
+    Nachtstrom um 2 Uhr, Sommerfenster um 12 Uhr."""
     days = [von + timedelta(days=i) for i in range((bis - von).days + 1)]
     window = db.data["windows"]["summer_midday"]
     summer_days = [d for d in days if d.month in window["months"]]
-    out = [(datetime.combine(d, time(20, 0), TZ), kwh_normal / len(days)) for d in days]
+    out = [(datetime.combine(d, time(8, 0), TZ), kwh_normal / len(days)) for d in days]
+    if kwh_night:
+        out += [(datetime.combine(d, time(2, 0), TZ), kwh_night / len(days)) for d in days]
     if kwh_summer:
         if not summer_days:
             raise SystemExit("--kwh-sommer angegeben, aber kein Tag im Zeitraum liegt zwischen April und September")
@@ -119,7 +123,8 @@ def main() -> None:
     ap.add_argument("--vertrag", action="append", type=parse_contract, required=True,
                     help="Liefervertrag JJJJ-MM-TT:produkt[:oeko], mehrfach für Tarifwechsel")
     ap.add_argument("--einspeise-vertrag", action="append", type=parse_contract, default=[])
-    ap.add_argument("--kwh", type=float, help="Bezug kWh im Normaltarif (bzw. gesamt)")
+    ap.add_argument("--kwh", type=float, help="Bezug kWh im Normaltarif bzw. Tagstrom (bzw. gesamt)")
+    ap.add_argument("--kwh-nacht", type=float, default=0.0, help="Bezug kWh Nachtstrom (TagNacht/Doppeltarif)")
     ap.add_argument("--kwh-sommer", type=float, default=0.0, help="Bezug kWh im Sommerfenster 1.4.–30.9. 10–16 Uhr")
     ap.add_argument("--einspeisung", type=float, default=0.0, help="Einspeisung kWh gesamt")
     ap.add_argument("--einspeisung-bisher", type=float, default=0.0,
@@ -151,7 +156,7 @@ def main() -> None:
     else:
         if args.kwh is None:
             ap.error("--kwh oder --csv angeben")
-        imports = spread(args.von, args.bis, args.kwh, args.kwh_sommer, db)
+        imports = spread(args.von, args.bis, args.kwh, args.kwh_sommer, db, args.kwh_nacht)
         exports = spread(args.von, args.bis, args.einspeisung, 0, db) if args.einspeisung else []
 
     invoice = calculate_period(

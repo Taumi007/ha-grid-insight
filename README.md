@@ -11,19 +11,34 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **Strom Duo** | 12,20 ct Normaltarif · 11,20 ct red. Sommertarif (1.4.–30.9., 10–16 Uhr) · Sonderrabatt −2,80 ct bis 31.3.2027 | 36,00 €/a |
 | **Strom Flex** | Phelix-AT Base Month (Ø 1.–15. Vormonat) × 1,1 + Aufschlag 1,20 ct (ab 1.6.2027: 1,24 ct) | 36,00 €/a (ab 1.6.2027: 37,20 €) |
 | **Strom Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) + 1,24 ct | 37,20 €/a |
-| **Strom TagNacht / Einfach / Wärme** (Bestand, ab 1.4.2026) | 17,90 / 17,20 / 16,25 ct − Sonderrabatt 8,00 / 7,30 / 6,35 ct bis 31.3.2027 (= jeweils 9,90 ct) | 21,00 / 21,00 / 10,50 €/a |
+| **Strom TagNacht** (Bestand) | Tag 17,90 / Nacht 15,75 ct − Sonderrabatt 7,30 ct (bis 31.3.2026), danach 8,00 / 5,85 ct bis 31.3.2027 (= 9,90 ct). Tagstrom So–Fr 6–22 Uhr, Sa 6–13 Uhr | 21,00 €/a |
+| **Strom Einfach / Wärme** (Bestand, ab 1.4.2026) | 17,20 / 16,25 ct − Sonderrabatt 7,30 / 6,35 ct bis 31.3.2027 | 21,00 / 10,50 €/a |
+| **mbs Strom TagNacht** (Montafonerbahn, 2021–10/2025) | Preisverlauf aus Rechnungen, z. B. 2024: Tag 17,90 / Nacht 15,75 ct − Sonderrabatt 5,00–6,50 ct; eine gemeinsame USt-Zeile | 18,00–21,00 €/a |
 | **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
 | **PV-Einspeisetarif Flex mit Fixpreis 2027** (Umstieg) | 7,00 ct fix für 2027, ab 2028 PV-Einspeisetarif Flex (zweiten Vertrag ab 1.1.2028 anlegen) | – |
 | **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
 | **PV-Einspeisetarif Öko+** (Bestand, endet 31.12.2026) | Staffel je Kalenderjahr: 9,00 ct für die ersten 3.500 kWh, danach 7,00 ct (aus Gutschriften). Nur gültig mit Öko+ beim Bezug | – |
-| **PV-Einspeisetarif Standard** (Bestand) | 7,00 ct (2025: + 1,00 ct Sonderbonus) | – |
+| **PV-Einspeisetarif Standard** (Bestand) | 7,00 ct + Sonderbonus 15 ct (2023), 6 ct (2024), 1 ct (2025) | – |
 
 **Netz Vorarlberg, NE 7 (2026, netto):** Netznutzung 4,96 ct (SNAP 3,97 ct im
 Sommerfenster mit Smart Meter) · Netzverlust 0,393 ct · Erneuerbaren-Förderbeitrag
 0,583 + 0,037 ct · Elektrizitätsabgabe 0,1 ct (2026) · Grundpreis 54 €/a · EFB-LP
 3,796 €/a · Förderpauschale 19,02 €/a · Messentgelt 1,60 €/Monat (Drehstrom).
-2025 ist ebenfalls hinterlegt (inkl. Doppeltarif). Alles zuzüglich 20 % USt.
+2021–2025 sind ebenfalls hinterlegt (2021–2024 nur Doppeltarif, aus
+Rechnungen). Mit Doppeltarif kostet der Zähler 2,60 €/Monat (Drehstrom).
+Alles zuzüglich 20 % USt.
+
+**Stromkostenzuschüsse** (umsatzsteuerfrei, nach der USt abgezogen):
+
+* Bund (SKZG), 12/2022–2024: der Energiepreis netto über 10 ct/kWh wird bis
+  30 ct ersetzt, für höchstens 2.900 kWh/Jahr. Gerechnet wird je Abschnitt mit
+  gleichen Preisen.
+* Land Vorarlberg, 4/2023–3/2025: 3 ct/kWh.
+
+Die Integration rechnet die Zuschüsse immer ein. Im Python-API lassen sie
+sich mit `CustomerSettings(subsidies=False)` abschalten, etwa ohne
+Hauptwohnsitz.
 
 Kontrolle: Für Strom Duo Öko+ liefert die Engine 19,41 ct/kWh (Normal) bzw.
 17,02 ct/kWh (Sommer) brutto inkl. Netz und Abgaben sowie 158,42 €/a Fixkosten.
@@ -115,10 +130,26 @@ Mehrere `--vertrag` für Tarifwechsel; `--csv` für ¼-h-Werte, `--json` für
 maschinenlesbare Ausgabe. `--kwh` ist die Menge im Normaltarif, `--kwh-sommer`
 die im Sommer-Niedertarif (10–16 Uhr, April–September).
 
-Gerundet wird wie auf der Rechnung: jede Position kaufmännisch auf den Cent,
-die USt getrennt für Energie (Lieferant) und Netz + Abgaben (Netzbetreiber).
-Eine echte Rechnung (Juni 2026, TagNacht Öko+) stimmt damit auf den Cent:
-Energie 61,63 · Netz 35,93 · Abgaben 5,94 · brutto 124,20 €.
+Für TagNacht: `--kwh` = Tagstrom, `--kwh-nacht` = Nachtstrom, `--netztarif dt`.
+
+Gerundet wird wie auf der Rechnung:
+
+* Jede Position wird kaufmännisch auf den Cent gerundet: Tag/Nacht, Öko+,
+  Rabatte, EAG Netznutzung/Netzverlust, je Preisstand.
+* Die USt wird getrennt für Energie (Lieferant) und Netz + Abgaben
+  (Netzbetreiber) berechnet; bei mbs als eine Zeile.
+
+Als Tests nachgerechnet (`tests/test_tariff.py`), jeweils auf den Cent:
+
+* vkw Juni 2026, brutto 124,20 €.
+* vkw November 2025 bis März 2026, alle Gruppen.
+* mbs April–August 2024, mit beiden Zuschüssen in zwei Preisabschnitten.
+* mbs Dezember 2024, brutto 220,55 €.
+* mbs März 2025.
+
+vkw teilt bei der Energie Tag und Nacht etwas anders auf als der
+Netzbetreiber. Rechnet man nur mit den Netz-Zählwerken, liegt die Energie
+höchstens etwa 1 € pro Monat daneben.
 
 ## Offene Punkte
 

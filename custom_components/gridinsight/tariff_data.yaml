@@ -16,6 +16,8 @@
 #   vkw.at/einspeisetarif-dynamisch, vkw.at/produkte/strom/oekoplus,
 #   Vorarlberg Netz Preisblatt NNE 2025 + 2026, Messpreise 2025 + 2026,
 #   Elektrizitätsabgabe 2026 (BGBl., 0,1 ct/kWh für Haushalte, befristet 2026)
+#   Preise 2021–2025 (mbs TagNacht, Netz Doppeltarif, PV Standard,
+#   Stromkostenzuschüsse) aus realen Rechnungen mbs/vkw nachgetragen.
 # ---------------------------------------------------------------------------
 
 vat:
@@ -28,6 +30,16 @@ windows:
     months: [4, 5, 6, 7, 8, 9]
     start: "10:00"
     end: "16:00"
+  tagstrom_ht:              # Doppeltarifzähler: Hochtarif/Tagstrom
+    # So–Fr 06–22 Uhr, Sa 06–13 Uhr; sonst Niedertarif/Nachtstrom.
+    # Nachgeprüft an 1/4-h-Werten gegen die HT/NT-Mengen realer Rechnungen.
+    schedule:
+      - days: [mon, tue, wed, thu, fri, sun]
+        start: "06:00"
+        end: "22:00"
+      - days: [sat]
+        start: "06:00"
+        end: "13:00"
 
 # ---------------------------------------------------------------------------
 # Stromlieferung (Energie) – illwerke vkw
@@ -89,21 +101,33 @@ supply_products:
 
   # --- Bestandsprodukte (nicht mehr neu abschließbar) -----------------------
   # Quelle: vkw Produktblatt "Strom Einfach / TagNacht / Wärme", gültig ab
-  # 1.4.2026.  Seit 1.4.2026 sind Tag- und Nachtpreis nach Rabatt identisch
-  # (TagNacht: Tag 17,90 - 8,00, Nacht 15,75 - 5,85 = 9,90 ct netto), daher
-  # als Einheitspreis modelliert.  Preise vor dem 1.4.2026 sind nicht
-  # hinterlegt -> bei Bedarf in gridinsight_tarife.yaml ergänzen.
-  # Nachgerechnet gegen eine reale Juni-2026-Rechnung (TagNacht Öko+).
+  # 1.4.2026, und reale Rechnungen.  TagNacht: Tag- und Nachtstrom nach dem
+  # Zählwerk (day_window); seit 1.4.2026 nach Rabatt gleich teuer
+  # (Tag 17,90 - 8,00, Nacht 15,75 - 5,85 = 9,90 ct netto).
+  # Die Preise ab 1.4.2025 entsprechen dem mbs-Vorgängervertrag (vkw ab 11/2025).
+  # Hinweis: vkw teilt Tag/Nacht bei der Energie leicht anders auf als der
+  # Netzbetreiber (±1 € netto pro Monat), Netz und Abgaben stimmen exakt.
   strom_tagnacht:
     name: "vkw Strom TagNacht (Bestandsprodukt)"
     type: fixed
+    day_window: tagstrom_ht
     versions:
+      - from: 2025-04-01
+        base_fee_year: 21.00
+        energy: 17.90              # Tagstrom
+        energy_night: 15.75        # Nachtstrom
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -7.30
+            until: 2026-03-31
       - from: 2026-04-01
         base_fee_year: 21.00
         energy: 17.90
+        energy_night: 15.75
         adjustments:
           - name: "Sonderrabatt"
             value: -8.00
+            value_night: -5.85
             until: 2027-03-31
 
   strom_einfach:
@@ -129,6 +153,67 @@ supply_products:
           - name: "Sonderrabatt"
             value: -6.35
             until: 2027-03-31
+
+  # --- mbs (Montafonerbahn) – Lieferant und Netzbetreiber im Montafon --------
+  # Aus realen Rechnungen "Strom Privat24 TagNacht" / "Strom TagNacht"
+  # 2021–2025.  mbs weist eine gemeinsame USt-Zeile für Energie, Netz und
+  # Abgaben aus.  Rabatte gelten für Tag- und Nachtstrom gleich.
+  mbs_tagnacht:
+    name: "mbs Strom TagNacht (Montafonerbahn)"
+    type: fixed
+    day_window: tagstrom_ht
+    vat_combined: true
+    compare: false             # nicht mehr erhältlich – nicht im Tarifvergleich
+    versions:
+      - from: 2021-03-20
+        base_fee_year: 18.00
+        energy: 7.25
+        energy_night: 5.75
+      - from: 2022-05-01
+        base_fee_year: 19.40
+        energy: 10.40
+        energy_night: 8.25
+      - from: 2023-04-01
+        base_fee_year: 21.00
+        energy: 24.40
+        energy_night: 22.25
+      - from: 2023-07-01
+        base_fee_year: 21.00
+        energy: 19.40
+        energy_night: 17.25
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -3.00
+      - from: 2024-01-01
+        base_fee_year: 21.00
+        energy: 19.40
+        energy_night: 17.25
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -4.50
+          - name: "Umstiegsbonus"
+            value: -1.50
+      - from: 2024-04-01
+        base_fee_year: 21.00
+        energy: 17.90
+        energy_night: 15.75
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -5.00
+      - from: 2024-07-01
+        base_fee_year: 21.00
+        energy: 17.90
+        energy_night: 15.75
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -6.50
+      - from: 2025-04-01
+        base_fee_year: 21.00
+        energy: 17.90
+        energy_night: 15.75
+        adjustments:
+          - name: "Sonderrabatt"
+            value: -7.30
 
 # Zusatzoptionen
 options:
@@ -177,8 +262,20 @@ feed_in_products:
   pv_standard:
     name: "Strom PV-Einspeisetarif Standard (Bestandstarif)"
     type: fixed
-    # Gutschrift Okt. 2025: "PV 2025 Standard 1" 7,00 ct + "Sonderbonus 2025" 1,00 ct
+    # Gutschriften: 7,00 ct + Sonderbonus 15 ct (2023), 6 ct (2024), 1 ct (2025)
     versions:
+      - from: 2023-01-01
+        price: 7.00
+        adjustments:
+          - name: "Sonderbonus 2023"
+            value: 15.00
+            until: 2023-12-31
+      - from: 2024-01-01
+        price: 7.00
+        adjustments:
+          - name: "Sonderbonus 2024"
+            value: 6.00
+            until: 2024-12-31
       - from: 2025-01-01
         price: 7.00
         adjustments:
@@ -228,16 +325,89 @@ grids:
 
   vorarlberg_ne7:
     name: "Vorarlberg Netz – Netzebene 7 (nicht gemessene Leistung)"
+    # 2021–2024 aus realen mbs-Rechnungen (nur Doppeltarif belegt – der
+    # Eintarif-Arbeitspreis dieser Jahre ist nicht hinterlegt).
+    # Doppeltarif: Messpreis des Zählers mit Tarifumschaltung (metering_month).
     versions:
+
+      - from: 2021-01-01
+        base_fee_year: 36.00
+        double_tariff:
+          day: 3.18
+          night: 1.70
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.221
+        efb_base_year: 10.752            # Ökostromförderbeitrag/-pauschale
+        efb_energy: 1.214
+        efb_loss: 0.084
+        efp_year: 35.97
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2022-01-01                 # Erneuerbaren-Förderung 2022–2024 ausgesetzt
+        base_fee_year: 36.00
+        double_tariff:
+          day: 3.61
+          night: 1.93
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.352
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2022-05-01                 # Elektrizitätsabgabe gesenkt
+        base_fee_year: 36.00
+        double_tariff:
+          day: 3.61
+          night: 1.93
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.352
+        electricity_tax: 0.1
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2023-01-01
+        base_fee_year: 36.00
+        double_tariff:
+          day: 3.73
+          night: 1.99
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 2.08
+        electricity_tax: 0.1
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2023-03-01
+        base_fee_year: 36.00
+        double_tariff:
+          day: 3.73
+          night: 1.99
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.616
+        electricity_tax: 0.1
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2024-01-01
+        base_fee_year: 36.00
+        double_tariff:
+          day: 4.78
+          night: 2.55
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.707
+        electricity_tax: 0.1
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
 
       - from: 2025-01-01
         base_fee_year: 48.00             # Netznutzung Grundpreis
         energy: 5.40                     # Netznutzung Arbeitspreis Eintarif
         double_tariff:                   # Doppeltarifzähler (Sommer = Winter)
-          day: 5.50                      # 06–22 Uhr
-          night: 4.43                    # 22–06 Uhr
-          day_start: "06:00"
-          day_end: "22:00"
+          day: 5.50                      # Hochtarif
+          night: 4.43                    # Niedertarif
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
         loss: 0.485                      # Netzverlustentgelt
         efb_base_year: 4.695             # Erneuerbaren-Förderbeitrag zum LP (€/ZP/Jahr)
         efb_energy: 0.737                # Erneuerbaren-Förderbeitrag zum AP
@@ -257,8 +427,8 @@ grids:
         double_tariff:                   # endet 31.3.2026, danach Eintarif
           day: 5.20
           night: 4.60
-          day_start: "06:00"
-          day_end: "22:00"
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
           until: 2026-03-31
         loss: 0.393
         efb_base_year: 3.796
@@ -274,6 +444,26 @@ grids:
       # Gesetz wieder 1,5 ct/kWh, Erneuerbaren-Förderungen 2027 laut
       # Regierung ausgesetzt.  Preisblatt 2027 noch nicht veröffentlicht –
       # bitte ergänzen, sobald verfügbar.
+
+# Stromkostenzuschüsse (umsatzsteuerfrei, nach der USt abgezogen)
+subsidies:
+  # Bund, Stromkostenzuschussgesetz: Energiepreis netto (inkl. Grundpreis und
+  # Rabatten) über 10 ct/kWh wird bis 30 ct/kWh ersetzt, für höchstens
+  # 2.900 kWh/Jahr (anteilig nach Tagen).
+  - name: "Stromkostenzuschuss Bund"
+    type: reference
+    reference: 10.0
+    max: 30.0
+    quota_kwh: 2900
+    from: 2022-12-01
+    until: 2024-12-31
+  # Land Vorarlberg: 3 ct/kWh auf den gesamten Verbrauch.
+  - name: "Stromkostenzuschuss Land Vorarlberg"
+    type: fixed
+    rate: 3.0
+    grids: [vorarlberg_ne7]
+    from: 2023-04-01
+    until: 2025-03-31
 
 # Messpreis für die Einspeiseanlage bei Überschusseinspeisung (€/Monat netto).
 # Wird nur verrechnet, wenn die Einspeisung einen eigenen Zähler hat – beim

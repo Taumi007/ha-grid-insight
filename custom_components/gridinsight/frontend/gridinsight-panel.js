@@ -403,10 +403,11 @@ class GridInsightPanel extends HTMLElement {
           label: monthLabel(m.month),
           title: `${monthLabel(m.month, true)}${m.partial ? " (laufend)" : ""}`,
           values: m.costs,
-          total: m.total,
+          total: m.total - (m.costs.zuschuss || 0),
           faded: m.partial,
           flag: m.warnings.some((w) => w.includes("ohne Energiepreis")),
-          extra: [{ label: "Bezug", value: kwh(m.import_kwh) }, { label: "Ø Preis", value: m.avg_ct ? `${num(m.avg_ct, 1)} ct/kWh` : "–" },
+          extra: [...(m.costs.zuschuss ? [{ label: "Stromkostenzuschuss", value: eur(m.costs.zuschuss) }, { label: "nach Zuschuss", value: eur(m.total) }] : []),
+            { label: "Bezug", value: kwh(m.import_kwh) }, { label: "Ø Preis", value: m.avg_ct ? `${num(m.avg_ct, 1)} ct/kWh` : "–" },
             ...(m.warnings.some((w) => w.includes("ohne Energiepreis")) ? [{ label: "Energiepreis", value: "fehlt" }] : [])],
         })),
         cats: CATS,
@@ -414,6 +415,7 @@ class GridInsightPanel extends HTMLElement {
       }),
       h("div", { class: "legend" }, CATS.map((c) => h("span", { class: "item" }, h("span", { class: "key", style: { background: c.color } }), c.label)),
         h("span", { class: "item" }, "· laufender Monat blasser"),
+        months.some((m) => m.costs.zuschuss) ? h("span", { class: "item" }, "· Säulen vor Abzug der Stromkostenzuschüsse") : null,
         months.some((m) => m.warnings.some((w) => w.includes("ohne Energiepreis"))) ? h("span", { class: "item" }, "· * ohne Energiepreis (Liefertarif für den Zeitraum nicht hinterlegt)") : null),
     );
     const grid = h("div", { class: "grid" }, costPanel);
@@ -438,10 +440,12 @@ class GridInsightPanel extends HTMLElement {
 
     // Tabelle
     const sum = (k) => months.reduce((s, m) => s + (k(m) || 0), 0);
+    const hasSub = months.some((m) => m.costs.zuschuss);
     const rows = months.map((m) => h("tr", { class: m.partial ? "partial" : "" },
       h("td", {}, monthLabel(m.month, true), m.partial ? " (laufend)" : "", m.warnings.length ? h("span", { title: m.warnings.join("\n"), style: { marginLeft: "6px" } }, icon(MDI.alert, 13)) : null),
       h("td", {}, num(m.import_kwh, 0)),
       h("td", {}, num(m.costs.energie)), h("td", {}, num(m.costs.netz)), h("td", {}, num(m.costs.abgaben)), h("td", {}, num(m.costs.grundpreise)),
+      hasSub ? h("td", {}, m.costs.zuschuss ? num(m.costs.zuschuss) : "–") : null,
       h("td", {}, h("b", {}, num(m.total))),
       h("td", {}, m.avg_ct ? num(m.avg_ct, 1) : "–"),
       this.ov.has_export ? h("td", {}, num(m.export_kwh, 0)) : null,
@@ -450,11 +454,12 @@ class GridInsightPanel extends HTMLElement {
     const totalImport = sum((m) => m.import_kwh);
     const totalCost = sum((m) => m.total);
     const table = h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, "Monat"), h("th", {}, "Bezug kWh"), h("th", {}, "Energie €"), h("th", {}, "Netz €"), h("th", {}, "Abgaben €"), h("th", {}, "Grundpreise €"), h("th", {}, "Summe €"), h("th", {}, "Ø ct/kWh"),
+      h("thead", {}, h("tr", {}, h("th", {}, "Monat"), h("th", {}, "Bezug kWh"), h("th", {}, "Energie €"), h("th", {}, "Netz €"), h("th", {}, "Abgaben €"), h("th", {}, "Grundpreise €"), hasSub ? h("th", { title: "Stromkostenzuschüsse Bund/Land, ohne USt" }, "Zuschuss €") : null, h("th", {}, "Summe €"), h("th", {}, "Ø ct/kWh"),
         this.ov.has_export ? [h("th", {}, "Einspeisung kWh"), h("th", {}, "Vergütung €"), h("th", {}, "Saldo €")] : null)),
       h("tbody", {}, rows),
       h("tfoot", {}, h("tr", {}, h("td", {}, "Summe"), h("td", {}, num(totalImport, 0)),
         h("td", {}, num(sum((m) => m.costs.energie))), h("td", {}, num(sum((m) => m.costs.netz))), h("td", {}, num(sum((m) => m.costs.abgaben))), h("td", {}, num(sum((m) => m.costs.grundpreise))),
+        hasSub ? h("td", {}, num(sum((m) => m.costs.zuschuss))) : null,
         h("td", {}, num(totalCost)), h("td", {}, totalImport ? num((totalCost / totalImport) * 100, 1) : "–"),
         this.ov.has_export ? [h("td", {}, num(sum((m) => m.export_kwh), 0)), h("td", {}, num(sum((m) => m.revenue))), h("td", {}, num(totalCost - sum((m) => m.revenue)))] : null)));
     const tablePanel = h("div", { class: "panel" }, h("h2", {}, "Monate als Tabelle"), h("div", { class: "sub" }, "brutto in €; Warnsymbol = Teile ohne Energiepreis (Tarif für den Zeitraum nicht hinterlegt)"), h("div", { class: "table-wrap" }, table));
@@ -543,7 +548,7 @@ class GridInsightPanel extends HTMLElement {
     const cats = CATS;
     const grid = h("div", { class: "cmp" });
     const rowFor = (r, label, sub) => {
-      const bar = h("div", { class: `bar${r.estimated_eur > 0 ? " estimated" : ""}`, title: cats.map((k) => `${k.label}: ${eur(r.costs[k.key] ?? 0)}`).join("\n") + (r.estimated_eur ? `\nSchätzung fehlender Energiepreise: ${eur(r.estimated_eur)}` : "") });
+      const bar = h("div", { class: `bar${r.estimated_eur > 0 ? " estimated" : ""}`, title: cats.map((k) => `${k.label}: ${eur(r.costs[k.key] ?? 0)}`).join("\n") + (r.costs.zuschuss ? `\nStromkostenzuschuss: ${eur(r.costs.zuschuss)}` : "") + (r.estimated_eur ? `\nSchätzung fehlender Energiepreise: ${eur(r.estimated_eur)}` : "") });
       for (const k of cats) {
         const v = r.costs[k.key] ?? 0;
         if (v > 0) bar.append(h("div", { class: "seg", style: { width: `${(v / max) * 100}%`, background: k.color } }));

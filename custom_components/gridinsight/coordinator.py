@@ -190,6 +190,11 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def has_feed_in(self) -> bool:
         return bool(self.opts.get(CONF_EXPORT_SENSOR)) and bool(self.feed_in_contracts)
 
+    @property
+    def _feed_in_for_fees(self) -> list:
+        """Einspeiseverträge für den Messpreis des Einspeisezählers (nur solange einer läuft)."""
+        return self.feed_in_contracts if self.has_feed_in else []
+
     def _uses(self, kind: str, ptype: str) -> bool:
         contracts = self.supply_contracts if kind == "supply" else self.feed_in_contracts
         products = self.db.supply_products() if kind == "supply" else self.db.feed_in_products()
@@ -549,14 +554,14 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data["supply_error"] = str(err)
         data["supply"] = price
 
-        fc = fixed_costs(self.db, local.date(), self.supply_contracts, self.settings, self.has_feed_in)
+        fc = fixed_costs(self.db, local.date(), self.supply_contracts, self.settings, self._feed_in_for_fees)
         data["fixed"] = fc
 
         periods: dict[str, Any] = {}
         for period in PERIODS:
             start = period_start(period, local)
             comps, fixed_net, fixed_gross = fixed_costs_between(
-                self.db, start, now, self.supply_contracts, self.settings, self.has_feed_in
+                self.db, start, now, self.supply_contracts, self.settings, self._feed_in_for_fees
             )
             acc = self.acc("import", period, now)
             periods[period] = {

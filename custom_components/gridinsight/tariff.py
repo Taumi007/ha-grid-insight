@@ -59,6 +59,16 @@ def _in_daily_window(t: time, start: time, end: time) -> bool:
     return t >= start or t < end  # über Mitternacht
 
 
+_WEEKDAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+
+
+def _weekday_set(days: Any) -> set[int]:
+    out: set[int] = set()
+    for day in days or []:
+        out.add(day if isinstance(day, int) else _WEEKDAYS[str(day).lower()[:3]])
+    return out
+
+
 def _merge(base: dict, extra: dict) -> dict:
     """Legt `extra` über `base`.  Versionslisten werden nach Stichtag gemerged."""
     out = copy.deepcopy(base)
@@ -110,6 +120,7 @@ class CustomerSettings:
     smart_meter_15min: bool = True      # 1/4-h-Werte vorhanden (Sommertarif/SNAP)
     feed_in_meter: str = "none"         # Messpreis Einspeisezähler: none|wechselstrom|drehstrom
     days_basis: int = 365               # Aufteilung der Jahrespreise auf Tage
+    subsidies: bool = True              # Stromkostenzuschüsse (Hauptwohnsitz) berücksichtigen
 
 
 class MarketData(Protocol):
@@ -150,6 +161,9 @@ class SupplyPrice:
     estimated: bool = False
     spot: float | None = None
     energy_missing: str | None = None   # Grund, falls Energiepreis unbekannt (nur mit allow_missing_energy)
+    adjustments: tuple[tuple[str, float], ...] = ()   # in `energy` enthaltene Zu-/Abschläge (Name, ct/kWh)
+    efb_loss: float = 0.0         # davon in `efb`: Förderbeitrag zum Netzverlustentgelt
+    version: str = ""             # Stichtag der Lieferpreis-Version (Rechnungspositionen je Preisstand)
 
     @property
     def energy_total(self) -> float:
@@ -256,11 +270,19 @@ class TariffDB:
         return float(version["rate"]) if version else 0.20
 
     def window_active(self, name: str, local: datetime) -> bool:
+        """Zeitfenster aus `windows`: Monate + Uhrzeit, optional je Wochentag
+        (`schedule: [{days: [mon, ...], start, end}, ...]`)."""
         window = self.data.get("windows", {}).get(name)
         if not window:
             return False
         if local.month not in window.get("months", range(1, 13)):
             return False
+        if "schedule" in window:
+            return any(
+                local.weekday() in _weekday_set(rule["days"])
+                and _in_daily_window(local.time(), _to_time(rule["start"]), _to_time(rule["end"]))
+                for rule in window["schedule"]
+            )
         return _in_daily_window(local.time(), _to_time(window["start"]), _to_time(window["end"]))
 
     def supply_products(self) -> dict[str, dict]:
@@ -300,15 +322,32 @@ class PriceUnavailable(Exception):
     """Für den Zeitpunkt fehlen Tarif- oder Marktdaten."""
 
 
-def _grid_energy_price(db: TariffDB, gv: dict, local: datetime, settings: CustomerSettings) -> tuple[float, str]:
+def _double_tariff(gv: dict, settings: CustomerSettings, d: date) -> dict | None:
+    """Doppeltarif-Abschnitt, falls der Kunde ihn hat und er am Tag d gilt."""
     dt = gv.get("double_tariff")
-    if settings.grid_tariff == "dt" and dt and ("until" not in dt or local.date() <= _to_date(dt["until"])):
-        if _in_daily_window(local.time(), _to_time(dt["day_start"]), _to_time(dt["day_end"])):
+    if settings.grid_tariff == "dt" and dt and ("until" not in dt or d <= _to_date(dt["until"])):
+        return dt
+    return None
+
+
+def _is_day(db: TariffDB, spec: dict, local: datetime) -> bool:
+    """Tagzeit laut benanntem Fenster (`window`) oder `day_start`/`day_end`."""
+    if "window" in spec:
+        return db.window_active(spec["window"], local)
+    return _in_daily_window(local.time(), _to_time(spec["day_start"]), _to_time(spec["day_end"]))
+
+
+def _grid_energy_price(db: TariffDB, gv: dict, local: datetime, settings: CustomerSettings) -> tuple[float, str]:
+    dt = _double_tariff(gv, settings, local.date())
+    if dt:
+        if _is_day(db, dt, local):
             return float(dt["day"]), "tag"
         return float(dt["night"]), "nacht"
     snap = gv.get("summer_low")
     if snap and settings.smart_meter_15min and db.window_active(snap["window"], local):
         return float(snap["energy"]), "sommer_niedertarif"
+    if gv.get("energy") is None:
+        raise PriceUnavailable(f"Netz-Eintarif für {local.date()} nicht hinterlegt (nur Doppeltarif bekannt)")
     return float(gv["energy"]), "normal"
 
 
@@ -358,8 +397,10 @@ def supply_price(
         energy, missing = 0.0, str(err)
         pv = pv or {}
 
+    adjustments: tuple[tuple[str, float], ...] = ()
     if not missing:
-        energy += _adjustments(pv, d)
+        adjustments = _adjustment_parts(pv, d, band)
+        energy += sum(v for _, v in adjustments)
 
     oeko = 0.0
     if contract.oeko_plus:
@@ -389,6 +430,9 @@ def supply_price(
         estimated=estimated,
         spot=spot,
         energy_missing=missing,
+        adjustments=adjustments,
+        efb_loss=float(gv.get("efb_loss", 0.0)),
+        version=str(pv.get("from", "")) if pv else "",
     )
 
 
@@ -397,6 +441,12 @@ def _supply_energy(db, product, contract, pv, local, d, settings, market, when) 
     ptype = product["type"]
     if ptype in ("fixed", "time_window"):
         energy = float(pv["energy"])
+        if "energy_night" in pv:
+            # Tag-/Nachtstrom nach dem Zählwerk-Fenster des Produkts
+            if db.window_active(product["day_window"], local):
+                band = "tag"
+            else:
+                energy, band = float(pv["energy_night"]), "nacht"
         if ptype == "time_window":
             needs_sm = product.get("window_requires_smart_meter", False)
             if (not needs_sm or settings.smart_meter_15min) and db.window_active(product["window"], local):
@@ -421,16 +471,23 @@ def _supply_energy(db, product, contract, pv, local, d, settings, market, when) 
     return energy, band, spot
 
 
-def _adjustments(pv: dict, d: date) -> float:
-    """Summe der am Tag d gültigen Zu-/Abschläge (Rabatte, Boni) in ct/kWh."""
-    total = 0.0
+def _adjustment_parts(pv: dict, d: date, band: str = "") -> tuple[tuple[str, float], ...]:
+    """Am Tag d gültige Zu-/Abschläge (Rabatte, Boni) als (Name, ct/kWh).
+    `value_night` gilt statt `value` für Nachtstrom."""
+    parts = []
     for adj in pv.get("adjustments", []) or []:
         if "until" in adj and d > _to_date(adj["until"]):
             continue
         if "from" in adj and d < _to_date(adj["from"]):
             continue
-        total += float(adj["value"])
-    return total
+        value = adj.get("value_night", adj["value"]) if band == "nacht" else adj["value"]
+        parts.append((str(adj.get("name", "Rabatt")), float(value)))
+    return tuple(parts)
+
+
+def _adjustments(pv: dict, d: date, band: str = "") -> float:
+    """Summe der am Tag d gültigen Zu-/Abschläge in ct/kWh."""
+    return sum(v for _, v in _adjustment_parts(pv, d, band))
 
 
 def _fmt_kwh(value: float) -> str:
@@ -560,8 +617,12 @@ def fixed_costs(
     d: date,
     contracts: Iterable[Contract],
     settings: CustomerSettings,
-    has_feed_in: bool = False,
+    has_feed_in: bool | Iterable[Contract] = False,
 ) -> FixedCosts:
+    """`has_feed_in`: True/False oder die Einspeiseverträge – dann zählt der
+    Einspeisezähler nur, solange am Tag d ein Vertrag läuft."""
+    if not isinstance(has_feed_in, bool):
+        has_feed_in = active_contract(has_feed_in, d) is not None
     result = FixedCosts(vat_rate=db.vat_rate(d))
     contract = active_contract(contracts, d)
     if contract is not None:
@@ -575,7 +636,11 @@ def fixed_costs(
         result.grid_base = float(gv.get("base_fee_year", 0.0))
         result.efb_base = float(gv.get("efb_base_year", 0.0))
         result.efp = float(gv.get("efp_year", 0.0))
-        result.metering = 12 * float(gv.get("metering_month", {}).get(settings.meter, 0.0))
+        metering = gv.get("metering_month", {})
+        dt = _double_tariff(gv, settings, d)
+        if dt and "metering_month" in dt:   # Zähler mit Tarifschaltung
+            metering = dt["metering_month"]
+        result.metering = 12 * float(metering.get(settings.meter, 0.0))
     if has_feed_in:
         result.feed_in_metering = 12 * float(
             db.data.get("feed_in_metering_month", {}).get(settings.feed_in_meter, 0.0)
@@ -589,13 +654,15 @@ def fixed_costs_between(
     end: datetime,
     contracts: Iterable[Contract],
     settings: CustomerSettings,
-    has_feed_in: bool = False,
+    has_feed_in: bool | Iterable[Contract] = False,
 ) -> tuple[dict[str, float], float, float]:
     """Anteilige Fixkosten zwischen zwei Zeitpunkten.
 
     Rückgabe: (Komponenten netto in €, Summe netto, Summe brutto)
     """
     contracts = list(contracts)
+    if not isinstance(has_feed_in, bool):
+        has_feed_in = list(has_feed_in)
     start_l, end_l = to_local(start), to_local(end)
     comps: dict[str, float] = defaultdict(float)
     gross = 0.0
@@ -646,13 +713,18 @@ class Invoice:
     warnings: list[str] = field(default_factory=list)
     energy_missing_kwh: float = 0.0     # in import_kwh enthalten, aber ohne Energiepreis
     unpriced_kwh: float = 0.0           # ganz ohne Preis (kein Vertrag) – nicht in import_kwh
+    vat_combined: bool = False          # eine USt-Zeile für alles (Lieferant = Netzbetreiber)
 
     # Rechnungslogik wie bei vkw / Vorarlberg Netz: jede Position wird
     # kaufmännisch auf Cent gerundet und zu Gruppen (Energie, Netz, Abgaben)
     # summiert, die USt getrennt für Energie
     # (Lieferant) und Netz + Abgaben (Netzbetreiber) berechnet und gerundet.
     # Nachgeprüft an einer realen Juni-2026-Rechnung (auf den Cent genau).
+    # Stromkostenzuschüsse sind umsatzsteuerfrei und werden nach der USt
+    # abgezogen.  Bei `vat_combined` (z.B. mbs als Lieferant und
+    # Netzbetreiber) gibt es nur eine USt-Zeile.
     VAT_SECTIONS = {"Energie": "Energie", "Netz": "Netz", "Abgaben": "Netz"}
+    VAT_FREE = ("Zuschuss",)
 
     @property
     def groups(self) -> dict[str, float]:
@@ -665,7 +737,9 @@ class Invoice:
     def vat_bases(self) -> dict[str, float]:
         bases: dict[str, float] = {}
         for group, value in self.groups.items():
-            section = self.VAT_SECTIONS.get(group, group)
+            if group in self.VAT_FREE:
+                continue
+            section = "Gesamt" if self.vat_combined else self.VAT_SECTIONS.get(group, group)
             bases[section] = round(bases.get(section, 0.0) + value, 2)
         return bases
 
@@ -715,9 +789,11 @@ class Invoice:
 _LABELS = {
     "energie": ("Energie", "Verbrauchspreis Energie"),
     "oeko_plus": ("Energie", "Öko+ Aufpreis"),
+    "rabatt": ("Energie", ""),          # Name steht im Band: "<band>|<name>"
     "netznutzung": ("Netz", "Netznutzungsentgelt Arbeitspreis"),
     "netzverlust": ("Netz", "Netzverlustentgelt"),
-    "erneuerbaren_foerderbeitrag": ("Abgaben", "Erneuerbaren-Förderbeitrag (AP+NVE)"),
+    "erneuerbaren_foerderbeitrag": ("Abgaben", "Erneuerbaren-Förderbeitrag Netznutzung"),
+    "erneuerbaren_foerderbeitrag_nve": ("Abgaben", "Erneuerbaren-Förderbeitrag Netzverlust"),
     "elektrizitaetsabgabe": ("Abgaben", "Elektrizitätsabgabe"),
 }
 _FIXED_LABELS = {
@@ -731,6 +807,77 @@ _FIXED_LABELS = {
 
 
 _DATE_IN_REASON = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _supply_version(db: TariffDB, contracts: list[Contract], d: date) -> str:
+    contract = active_contract(contracts, d)
+    product = db.supply_products().get(contract.product) if contract else None
+    pv = db.version_at(product["versions"], d) if product else None
+    return str(pv.get("from", "")) if pv else ""
+
+
+@dataclass
+class _SubsidyDay:
+    """Energie-Positionen eines Tages (Menge und Preis je Position)."""
+
+    kwh: float = 0.0
+    days: float = 1.0
+    items: dict = field(default_factory=dict)     # key -> [Menge, Preis ct]
+
+    def add(self, key: tuple, qty: float, rate: float) -> None:
+        self.items.setdefault(key, [0.0, rate])[0] += qty
+
+
+def _subsidy_lines(db: TariffDB, settings: CustomerSettings, days: dict[date, _SubsidyDay]) -> list[InvoiceLine]:
+    """Stromkostenzuschüsse (`subsidies` in den Tarifdaten), umsatzsteuerfrei.
+
+    type `fixed`: `rate` ct/kWh auf den ganzen Verbrauch (z.B. Land Vorarlberg).
+    type `reference`: Bund (SKZG): Zuschuss = Energiepreis netto (inkl.
+    Grundpreis und Rabatten) minus `reference` ct/kWh, höchstens `max`, für
+    höchstens `quota_kwh` × Tage/365.  Gerechnet je Abschnitt mit gleichen
+    Energiepreisen aus den auf Cent gerundeten Energie-Positionen dieses
+    Abschnitts – so wie auf der Rechnung.
+    """
+    lines: list[InvoiceLine] = []
+    for sub in db.data.get("subsidies", []) or []:
+        if "grids" in sub and settings.grid not in sub["grids"]:
+            continue
+        first, last = _to_date(sub["from"]), _to_date(sub["until"])
+        active = sorted(d for d in days if first <= d <= last)
+        if not active:
+            continue
+        if sub["type"] == "fixed":
+            kwh = sum(days[d].kwh for d in active)
+            if kwh:
+                rate = float(sub["rate"])
+                lines.append(InvoiceLine("Zuschuss", sub["name"], kwh, "kWh", -rate, -kwh * rate / 100))
+            continue
+        # Abschnitte mit gleichen Preisen (aufeinanderfolgende Tage)
+        segments: list[list] = []      # [kWh, Tage, letzter Tag, Positionen, Preise]
+        for d in active:
+            info = days[d]
+            prices = {k[:-1]: k[-1] for k in info.items}     # Position ohne Preis -> Preis
+            seg = segments[-1] if segments else None
+            if seg and seg[2] == d - timedelta(days=1) and all(seg[4].get(k, v) == v for k, v in prices.items()):
+                seg[0] += info.kwh
+                seg[1] += info.days
+                seg[2] = d
+                seg[4].update(prices)
+            else:
+                seg = [info.kwh, info.days, d, {}, prices]
+                segments.append(seg)
+            for key, (qty, rate) in info.items.items():
+                seg[3].setdefault(key, [0.0, rate])[0] += qty
+        for kwh, frac, _, items, _ in segments:
+            if not kwh:
+                continue
+            cost = sum(cent(qty * rate / 100) for qty, rate in items.values())
+            # Betrag mit ungerundetem Satz, ausgewiesen mit 4 Nachkommastellen
+            rate = min(max(cost / kwh * 100 - float(sub["reference"]), 0.0), float(sub["max"]))
+            quota = min(kwh, float(sub["quota_kwh"]) * frac / 365)
+            if rate and quota:
+                lines.append(InvoiceLine("Zuschuss", sub["name"], quota, "kWh", -round(rate, 4), -quota * rate / 100))
+    return lines
 
 
 def calculate_period(
@@ -756,8 +903,12 @@ def calculate_period(
     feed_in_contracts = list(feed_in_contracts)
     invoice = Invoice(start=to_local(start), end=to_local(end), vat_rate=db.vat_rate(to_local(start).date()))
 
-    buckets: dict[tuple[str, str, float], float] = defaultdict(float)
+    # (Komponente, Band, Preis, Preisstand) -> kWh; Lieferpositionen werden wie
+    # auf der Rechnung je Preisstand getrennt ausgewiesen und gerundet
+    buckets: dict[tuple[str, str, float, str], float] = defaultdict(float)
     missing_kwh: dict[str, float] = defaultdict(float)
+    # je Tag: kWh, Energiekosten (€) und Preisschlüssel – für Stromkostenzuschüsse
+    sub_days: dict[date, list] = {}
     for when, kwh in imports:
         if not kwh:
             continue
@@ -771,18 +922,37 @@ def calculate_period(
         if price.energy_missing:
             missing_kwh[price.energy_missing] += kwh
             invoice.energy_missing_kwh += kwh
+        if price.product and db.supply_products()[price.product].get("vat_combined"):
+            invoice.vat_combined = True
+        day_info = sub_days.setdefault(to_local(when).date(), _SubsidyDay())
+        day_info.kwh += kwh
         for comp, rate in price.components().items():
-            if comp == "oeko_plus" and not rate:
+            if not rate and comp != "energie":
                 continue
             if comp == "energie" and price.energy_missing:
                 continue
-            band = price.energy_band if comp in ("energie",) else (price.grid_band if comp == "netznutzung" else "")
+            band = price.energy_band if comp == "energie" or (comp == "oeko_plus" and price.energy_band in ("tag", "nacht")) else (
+                price.grid_band if comp in ("netznutzung", "netzverlust") and price.grid_band in ("tag", "nacht")
+                else price.grid_band if comp == "netznutzung" else "")
             if price.product and comp == "energie" and db.supply_products()[price.product]["type"] == "spot":
                 # Spotpreise einzeln wären zu viele Positionen -> eine Position, Durchschnittspreis
-                buckets[(comp, "spot", -1.0)] += kwh * rate / 100
-                buckets[(comp, "spot_kwh", -1.0)] += kwh
+                buckets[(comp, "spot", -1.0, "")] += kwh * rate / 100
+                buckets[(comp, "spot_kwh", -1.0, "")] += kwh
                 continue
-            buckets[(comp, band, round(rate, 6))] += kwh
+            if comp == "erneuerbaren_foerderbeitrag" and price.efb_loss:
+                # Rechnung: AP und NVE als eigene Positionen
+                buckets[("erneuerbaren_foerderbeitrag_nve", band, round(price.efb_loss, 6), "")] += kwh
+                rate -= price.efb_loss
+            if comp == "energie" and price.adjustments:
+                # Rabatte/Boni als eigene Positionen (wie auf der Rechnung)
+                for name, value in price.adjustments:
+                    buckets[("rabatt", f"{band}|{name}", round(value, 6), price.version)] += kwh
+                    day_info.add(("rabatt", band, name, round(value, 6)), kwh, value)
+                rate -= sum(v for _, v in price.adjustments)
+            version = price.version if comp in ("energie", "oeko_plus") else ""
+            buckets[(comp, band, round(rate, 6), version)] += kwh
+            if comp in ("energie", "oeko_plus"):
+                day_info.add((comp, price.product, band, round(rate, 6)), kwh, rate)
     # gleiche Ursache an vielen Tagen -> eine Meldung mit Zeitraum
     grouped: dict[str, list] = {}
     for reason, kwh in missing_kwh.items():
@@ -799,21 +969,24 @@ def calculate_period(
         amount = f"{kwh:.1f}".replace(".", ",")
         invoice.warnings.append(f"{reason} – {amount} kWh ohne Energiepreis gerechnet")
 
-    for (comp, band, rate), amount in sorted(buckets.items(), key=lambda i: (list(_LABELS).index(i[0][0]), i[0][1], i[0][2])):
+    for (comp, band, rate, _), amount in sorted(
+        buckets.items(), key=lambda i: (list(_LABELS).index(i[0][0]), i[0][1], i[0][3], i[0][2])
+    ):
         group, label = _LABELS[comp]
         if band == "spot_kwh":
             continue
         if band == "spot":
-            kwh = buckets[(comp, "spot_kwh", -1.0)]
+            kwh = buckets[(comp, "spot_kwh", -1.0, "")]
             invoice.lines.append(InvoiceLine(group, f"{label} (dynamisch, Ø)", kwh, "kWh", amount / kwh * 100 if kwh else 0, amount))
             continue
+        if comp == "rabatt":
+            band, label = band.split("|", 1)
         suffix = {"sommertarif": " – red. Sommertarif", "sommer_niedertarif": " – Sommer-Niedertarif (SNAP)",
                   "tag": " – Tag", "nacht": " – Nacht"}.get(band, "")
         invoice.lines.append(InvoiceLine(group, label + suffix, amount, "kWh", rate, amount * rate / 100))
 
     # Fixkosten tageweise, gruppiert nach gleichem Jahrespreis
-    fixed_groups: dict[tuple[str, float], float] = defaultdict(float)
-    has_feed_in = bool(feed_in_contracts)
+    fixed_groups: dict[tuple[str, float, str], float] = defaultdict(float)
     day = invoice.start.date()
     start_l, end_l = invoice.start, invoice.end
     while day <= end_l.date():
@@ -822,16 +995,24 @@ def calculate_period(
         overlap = (min(day_end, end_l) - max(day_start, start_l)).total_seconds()
         if overlap > 0:
             frac_days = overlap / (day_end - day_start).total_seconds()
-            fc = fixed_costs(db, day, contracts, settings, has_feed_in)
+            fc = fixed_costs(db, day, contracts, settings, feed_in_contracts)
+            version = _supply_version(db, contracts, day)
             for key, value in fc.components().items():
                 if value:
-                    fixed_groups[(key, value)] += frac_days
+                    fixed_groups[(key, value, version if key == "grundpreis_energie" else "")] += frac_days
+            info = sub_days.setdefault(day, _SubsidyDay())
+            info.days = frac_days
+            if fc.supply_base:
+                info.add(("grundpreis", round(fc.supply_base, 6)), frac_days, fc.supply_base * 100 / settings.days_basis)
         day += timedelta(days=1)
-    for (key, per_year), days in fixed_groups.items():
+    for (key, per_year, _), days in fixed_groups.items():
         group, label = _FIXED_LABELS[key]
         invoice.lines.append(InvoiceLine(group, label, days, "Tage", per_year, per_year * days / settings.days_basis))
 
-    order = {"Energie": 0, "Netz": 1, "Abgaben": 2}
+    if settings.subsidies:
+        invoice.lines.extend(_subsidy_lines(db, settings, sub_days))
+
+    order = {"Energie": 0, "Netz": 1, "Abgaben": 2, "Zuschuss": 3}
     invoice.lines.sort(key=lambda l: order.get(l.group, 9))
 
     fi_buckets: dict[tuple[str, float], float] = defaultdict(float)
