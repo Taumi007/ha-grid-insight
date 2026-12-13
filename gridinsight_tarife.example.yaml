@@ -7,10 +7,10 @@
 feed_in_products:
   pv_oeko_plus:
     versions:
-      - from: 2024-01-01
-        price: 0.00        # <- ct/kWh laut Vertrag/Rechnung eintragen
-      # - from: 2026-01-01
-      #   price: 0.00
+      # Eingebaut: 9,00 ct bis 31.10.2026, 7,00 ct ab 1.11.2026 (aus Gutschriften).
+      # Eigene Stichtage/Preise (ct/kWh netto) hier ergänzen oder korrigieren:
+      # - from: 2026-09-01
+      #   price: 7.00
 
 supply_products:
   strom_flex:

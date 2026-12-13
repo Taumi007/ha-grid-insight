@@ -24,6 +24,8 @@ from .coordinator import GridInsightCoordinator
 from .tariff import TZ, TariffDB, calculate_period
 
 _LOGGER = logging.getLogger(__name__)
+
+MAX_HOURLY_KWH = 200.0  # mehr pro Stunde ist bei einem Haushalt ein Statistikfehler
 PLATFORMS = [Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -113,6 +115,8 @@ async def _calculate(hass: HomeAssistant, coordinator: GridInsightCoordinator, v
         statistics_during_period, hass, start, end, ids, "hour", None, {"change"}
     )
 
+    skipped: list[str] = []
+
     def rows(entity: str | None) -> list[tuple[datetime, float]]:
         if not entity:
             return []
@@ -120,7 +124,13 @@ async def _calculate(hass: HomeAssistant, coordinator: GridInsightCoordinator, v
         for row in stats.get(entity, []):
             ts = row["start"]
             when = datetime.fromtimestamp(ts, TZ) if isinstance(ts, (int, float)) else ts
-            out.append((when, float(row.get("change") or 0.0)))
+            change = float(row.get("change") or 0.0)
+            # Zurückgesetzte oder springende Statistik (z. B. "sum" fällt auf 0)
+            # würde sonst riesige negative/positive Mengen erzeugen.
+            if not 0.0 <= change <= MAX_HOURLY_KWH:
+                skipped.append(f"{entity} {when:%d.%m.%Y %H:%M}: {change:.3f} kWh ignoriert (Statistik-Sprung)")
+                continue
+            out.append((when, change))
         return out
 
     imports = rows(opts.get(CONF_IMPORT_SENSOR))
@@ -150,6 +160,7 @@ async def _calculate(hass: HomeAssistant, coordinator: GridInsightCoordinator, v
         )
     )
     result = invoice.as_dict()
+    result["hinweise"].extend(skipped)
     if not imports:
         result["hinweise"].append("Keine Langzeitstatistik für den Bezugszähler im Zeitraum gefunden")
     result["hinweise"].append(

@@ -178,10 +178,18 @@ feed_in_products:
     name: "Strom PV-Einspeisetarif Öko+ (Bestandstarif)"
     type: fixed
     requires_supply_option: oeko_plus   # nur gültig mit Öko+ beim Bezug
-    # TODO: Werte aus Vertrag/Rechnung eintragen (in gridinsight_tarife.yaml)
+    # Kein Preisblatt öffentlich.  Werte aus realen Gutschriften (netto,
+    # 0 % USt bei Kleinunternehmer-PV):
+    #   Juli 2026:     640 kWh -> 57,60 €  = 9,00 ct/kWh
+    #   November 2026:  15 kWh ->  1,05 €  = 7,00 ct/kWh
+    # Wann genau zwischen August und November der Preis wechselte (oder ob
+    # es ein Sommer-/Winterpreis ist), ist noch offen -> Stichtag 2026-11-01
+    # vorläufig.  Vor Juli 2026 unbelegt, 9,00 ct angenommen.
     versions:
       - from: 2020-01-01
-        price: 0.0
+        price: 9.00
+      - from: 2026-11-01
+        price: 7.00
 
 # ---------------------------------------------------------------------------
 # Netz + Abgaben – Vorarlberger Energienetze GmbH, Netzebene 7,

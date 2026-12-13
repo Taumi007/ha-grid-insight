@@ -15,7 +15,7 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
 | **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
-| **PV-Einspeisetarif Öko+** (Bestand) | Fixpreis – **Werte selbst eintragen**, nur gültig mit Öko+ beim Bezug | – |
+| **PV-Einspeisetarif Öko+** (Bestand) | Fixpreis laut Gutschriften: 9,00 ct (Juli 2026), 7,00 ct (Nov. 2026); Wechseldatum vorläufig 1.11.2026. Nur gültig mit Öko+ beim Bezug | – |
 
 **Netz Vorarlberg, NE 7 (2026, netto):** Netznutzung 4,96 ct (SNAP 3,97 ct im
 Sommerfenster mit Smart Meter) · Netzverlust 0,393 ct · Erneuerbaren-Förderbeitrag

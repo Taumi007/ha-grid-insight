@@ -186,3 +186,16 @@ def test_real_invoice_june_2026_tagnacht(db):
     assert inv.net == 103.50
     assert inv.vat == 20.70
     assert inv.gross == 124.20
+
+
+@pytest.mark.parametrize(
+    ("month", "kwh", "credit"),
+    [(7, 640, 57.60), (11, 15, 1.05)],  # reale Gutschriften 2026
+)
+def test_real_feed_in_credit_oeko_plus(db, month, kwh, credit):
+    supply = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
+    feed = [Contract(date(2020, 1, 1), "pv_oeko_plus")]
+    start = t(2026, month, 1)
+    end = t(2026, month + 1, 1)
+    inv = calculate_period(db, start, end, [], supply, S, exports=[(t(2026, month, 10, 12), kwh)], feed_in_contracts=feed)
+    assert inv.feed_in_net == pytest.approx(credit)
