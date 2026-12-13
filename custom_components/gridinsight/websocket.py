@@ -372,7 +372,8 @@ async def months(hass: HomeAssistant, coordinator: GridInsightCoordinator, count
         return result
 
     data = await hass.async_add_executor_job(compute)
-    return _store(coordinator, key, {"months": data, "notes": notes + spot_notes})
+    result = {"months": data, "notes": notes + spot_notes}
+    return result if spot_notes else _store(coordinator, key, result)
 
 
 @websocket_api.websocket_command(
@@ -449,10 +450,12 @@ async def compare(hass: HomeAssistant, coordinator: GridInsightCoordinator, von:
 
     results = await hass.async_add_executor_job(compute)
     import_kwh = sum(k for _, k in rows["import"])
-    return _store(coordinator, key, {
+    result = {
         "von": von.isoformat(), "bis": (end - timedelta(seconds=1)).date().isoformat(),
         "import_kwh": round(import_kwh, 1), "results": results, "notes": notes + spot_notes,
-    })
+    }
+    # unvollständige Spotpreise nicht merken -> nächster Aufruf versucht es erneut
+    return result if spot_notes else _store(coordinator, key, result)
 
 
 @websocket_api.websocket_command(

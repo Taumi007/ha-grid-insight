@@ -91,7 +91,9 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
     await hass.config.async_set_time_zone("Europe/Vienna")
     with patch("custom_components.gridinsight.coordinator.async_read_statistics", fake_stats), patch(
         "custom_components.gridinsight.websocket.async_read_statistics", fake_stats
-    ), patch("custom_components.gridinsight.coordinator.GridInsightCoordinator.fetch_spot", fake_spot):
+    ), patch("custom_components.gridinsight.coordinator.GridInsightCoordinator.fetch_spot", fake_spot), patch(
+        "custom_components.gridinsight.coordinator.HISTORY_PAUSE", 0
+    ):
         entry = await _setup(hass)
         await hass.async_block_till_done()
         out = {}
@@ -137,4 +139,43 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
             HARNESS.mkdir(exist_ok=True)
             (HARNESS / "data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_history_market_rate_limit(hass: HomeAssistant, freezer) -> None:
+    """Blöcke zu drei Kalendermonaten, 429 wird wiederholt, Blöcke werden gemerkt."""
+    import aiohttp
+
+    from custom_components.gridinsight import coordinator as coord_mod
+
+    freezer.move_to(dt_util.as_utc(datetime(2026, 12, 13, 20, 7, tzinfo=TZ)))
+    with patch("custom_components.gridinsight.coordinator.async_read_statistics", fake_stats), patch(
+        "custom_components.gridinsight.coordinator.GridInsightCoordinator.fetch_spot", fake_spot
+    ):
+        entry = await _setup(hass)
+        await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+    calls = []
+    fail = {"n": 1}
+
+    async def flaky(self, start, end, cache=None):
+        calls.append((start, end))
+        if fail["n"]:
+            fail["n"] -= 1
+            raise aiohttp.ClientResponseError(None, (), status=429)
+        await fake_spot(self, start, end, cache)
+
+    with patch.object(coord_mod, "HISTORY_PAUSE", 0), patch.object(coord_mod, "HISTORY_RETRY", (0, 0)), patch(
+        "custom_components.gridinsight.coordinator.GridInsightCoordinator.fetch_spot", flaky
+    ):
+        from datetime import date
+
+        _, notes = await coordinator.history_market(date(2026, 4, 1), date(2026, 12, 13), True)
+        assert notes == []
+        starts = [c[0] for c in calls]
+        assert starts == [date(2026, 4, 1), date(2026, 4, 1), date(2026, 7, 1), date(2026, 10, 1)]
+        calls.clear()
+        # anderer Startpunkt im selben Block -> abgeschlossene Blöcke kommen aus dem Speicher
+        await coordinator.history_market(date(2026, 5, 15), date(2026, 12, 13), True)
+        assert [c[0] for c in calls] == [date(2026, 10, 1)]
     assert await hass.config_entries.async_unload(entry.entry_id)

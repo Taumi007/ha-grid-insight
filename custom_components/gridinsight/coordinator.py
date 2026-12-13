@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime, time, timedelta
 from typing import Any
+
+import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -57,6 +60,15 @@ from .tariff import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Energy-Charts begrenzt die Abfragerate: Pause zwischen Blöcken, Wartezeiten bei 429
+HISTORY_PAUSE = 2.0
+HISTORY_RETRY = (10.0, 30.0)
+
+
+def _add_months(d: date, n: int) -> date:
+    m = d.month - 1 + n
+    return date(d.year + m // 12, m % 12 + 1, 1)
 
 STORE_VERSION = 1
 PERIODS = ("day", "month", "year")
@@ -163,6 +175,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.market = MarketCache()
         self._history = MarketCache(max_age_days=None)
         self._history_chunks: set[tuple[str, str]] = set()
+        self._history_lock = asyncio.Lock()
         self.panel_cache: dict[Any, tuple[datetime, Any]] = {}
         self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
@@ -416,29 +429,47 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def history_market(self, start: date, end: date, need_spot: bool) -> tuple[MarketCache, list[str]]:
         """Marktdaten für längere Zeiträume (Panel: Monate, Tarifvergleich).
 
-        Spotpreise werden in 30-Tage-Blöcken geladen und im Speicher gehalten
-        (nicht gespeichert); Monatsindizes kommen aus dem laufenden Cache.
+        Spotpreise werden in Blöcken zu drei Kalendermonaten geladen (gleiche
+        Blöcke für alle Aufrufer), nacheinander mit Pause, bei 429 mit
+        Wiederholung.  Abgeschlossene Blöcke bleiben im Speicher.
         """
         hist = self._history
         hist.indices = self.market.indices
         notes: list[str] = []
         if need_spot:
-            day = start
-            while day <= end:
-                chunk_end = min(day + timedelta(days=29), end)
-                key = (day.isoformat(), chunk_end.isoformat())
-                complete = chunk_end < dt_util.now().astimezone(TZ).date() - timedelta(days=1)
-                if key not in self._history_chunks:
-                    try:
-                        await self.fetch_spot(day, chunk_end, hist)
-                        if complete:
-                            self._history_chunks.add(key)
-                    except Exception as err:  # noqa: BLE001
-                        notes.append(f"Spotpreise {day:%d.%m.%Y}–{chunk_end:%d.%m.%Y} nicht ladbar: {err}")
-                day = chunk_end + timedelta(days=1)
+            async with self._history_lock:
+                today = dt_util.now().astimezone(TZ).date()
+                day = date(start.year, (start.month - 1) // 3 * 3 + 1, 1)  # Quartalsanfang
+                first_request = True
+                while day <= end:
+                    nxt = _add_months(day, 3)
+                    chunk_end = min(nxt - timedelta(days=1), today + timedelta(days=1))
+                    key = (day.isoformat(), (nxt - timedelta(days=1)).isoformat())
+                    if key not in self._history_chunks:
+                        if not first_request:
+                            await asyncio.sleep(HISTORY_PAUSE)
+                        first_request = False
+                        try:
+                            await self._fetch_spot_retry(day, chunk_end, hist)
+                            if nxt <= today - timedelta(days=1):
+                                self._history_chunks.add(key)
+                        except Exception as err:  # noqa: BLE001
+                            reason = f"HTTP {err.status}" if isinstance(err, aiohttp.ClientResponseError) else str(err) or type(err).__name__
+                            notes.append(f"Spotpreise {day:%m.%Y}–{chunk_end:%m.%Y} nicht ladbar ({reason})")
+                    day = nxt
             hist.add_spot({k: v for k, v in self.market.spot_range(
                 datetime.combine(start, time.min, TZ), datetime.combine(end + timedelta(days=2), time.min, TZ))})
         return hist, notes
+
+    async def _fetch_spot_retry(self, start: date, end: date, cache: MarketCache) -> None:
+        for wait in (*HISTORY_RETRY, None):
+            try:
+                await self.fetch_spot(start, end, cache)
+                return
+            except aiohttp.ClientResponseError as err:
+                if err.status != 429 or wait is None:
+                    raise
+                await asyncio.sleep(wait)
 
     async def _refresh_market(self) -> None:
         now = dt_util.now().astimezone(TZ)
