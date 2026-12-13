@@ -169,6 +169,7 @@ def _feed_attrs(d):
         "ct_kwh": _r(fp.price),
         "geschaetzt": fp.estimated,
         "index_monat": fp.index_month,
+        "staffel": fp.tier_label,
         "bedingung_erfuellt": fp.condition_ok,
         "hinweis": fp.note,
     }

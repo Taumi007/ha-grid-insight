@@ -174,24 +174,40 @@ feed_in_products:
       - from: 2026-01-01
         deduction: 0.62
 
+  pv_standard:
+    name: "Strom PV-Einspeisetarif Standard (Bestandstarif)"
+    type: fixed
+    # Gutschrift Okt. 2025: "PV 2025 Standard 1" 7,00 ct + "Sonderbonus 2025" 1,00 ct
+    versions:
+      - from: 2025-01-01
+        price: 7.00
+        adjustments:
+          - name: "Sonderbonus 2025"
+            value: 1.00
+            until: 2025-12-31
+
   pv_oeko_plus:
     name: "Strom PV-Einspeisetarif Öko+ (Bestandstarif)"
     type: fixed
     requires_supply_option: oeko_plus   # nur gültig mit Öko+ beim Bezug
-    # Kein Preisblatt öffentlich.  Werte aus realen Gutschriften (netto,
-    # 0 % USt bei Kleinunternehmer-PV):
-    #   Juli 2026:     640 kWh -> 57,60 €  = 9,00 ct/kWh
-    #   November 2026:  15 kWh ->  1,05 €  = 7,00 ct/kWh
-    # Laut vkw-Schreiben bleibt der Tarif "bis 31.12.2026 unverändert" ->
-    # die zwei Preise sind vermutlich Sommer/Winter o. ä., nicht eine
-    # Preisänderung.  Stichtag 2026-11-01 vorläufig, bis weitere Gutschriften
-    # vorliegen.  Vor Juli 2026 unbelegt, 9,00 ct angenommen.
-    # Der Tarif endet am 31.12.2026.
+    # Kein Preisblatt öffentlich; aus realen Gutschriften (netto, 0 % USt):
+    # Mengenstaffel je Kalenderjahr – "Öko+ 1" 9,00 ct für die ersten
+    # 3.500 kWh, danach "Öko+ 2" 7,00 ct.  Beleg 2026: Jan 79, Feb 155,
+    # Mär 419, Jul 640 kWh zu 9 ct; Aug 144 kWh zu 9 ct + 310 kWh zu 7 ct;
+    # Sep/Okt/Nov nur 7 ct.  Grenze 3.500 kWh aus der Summe abgeleitet.
+    # 2025: Nov/Dez 7 ct + Sonderbonus 1 ct (Stufe 1 war schon verbraucht;
+    # Stufe-1-Preis 2025 nicht belegt, 9 ct angenommen).
+    # Laut vkw endet der Tarif am 31.12.2026.
     versions:
-      - from: 2020-01-01
-        price: 9.00
-      - from: 2026-11-01
-        price: 7.00
+      - from: 2025-01-01
+        tiers:
+          - up_to: 3500
+            price: 9.00
+          - price: 7.00
+        adjustments:
+          - name: "Sonderbonus 2025"
+            value: 1.00
+            until: 2025-12-31
 
   pv_flex_fixpreis_2027:
     name: "PV-Einspeisetarif Flex mit Fixpreis 2027 (Umstiegsangebot)"

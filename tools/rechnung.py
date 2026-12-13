@@ -122,6 +122,8 @@ def main() -> None:
     ap.add_argument("--kwh", type=float, help="Bezug kWh im Normaltarif (bzw. gesamt)")
     ap.add_argument("--kwh-sommer", type=float, default=0.0, help="Bezug kWh im Sommerfenster 1.4.–30.9. 10–16 Uhr")
     ap.add_argument("--einspeisung", type=float, default=0.0, help="Einspeisung kWh gesamt")
+    ap.add_argument("--einspeisung-bisher", type=float, default=0.0,
+                    help="im Kalenderjahr vor --von bereits eingespeiste kWh (Staffeltarife)")
     ap.add_argument("--csv", help="CSV mit zeit;bezug_kwh[;einspeisung_kwh]")
     ap.add_argument("--spot-csv", help="CSV mit zeit;EPEX-Preis €/MWh (für Dynamisch)")
     ap.add_argument("--tarife", help="zusätzliche Tarif-YAML (z.B. gridinsight_tarife.yaml)")
@@ -153,7 +155,8 @@ def main() -> None:
         exports = spread(args.von, args.bis, args.einspeisung, 0, db) if args.einspeisung else []
 
     invoice = calculate_period(
-        db, start, end, imports, args.vertrag, settings, CsvSpot(args.spot_csv), exports, args.einspeise_vertrag
+        db, start, end, imports, args.vertrag, settings, CsvSpot(args.spot_csv), exports, args.einspeise_vertrag,
+        args.einspeisung_bisher
     )
     if args.json:
         print(json.dumps(invoice.as_dict(), ensure_ascii=False, indent=2))

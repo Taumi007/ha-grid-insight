@@ -7,10 +7,13 @@
 feed_in_products:
   pv_oeko_plus:
     versions:
-      # Eingebaut: 9,00 ct bis 31.10.2026, 7,00 ct ab 1.11.2026 (aus Gutschriften).
-      # Eigene Stichtage/Preise (ct/kWh netto) hier ergänzen oder korrigieren:
-      # - from: 2026-09-01
-      #   price: 7.00
+      # Eingebaut: Staffel 9,00 ct bis 3.500 kWh/Jahr, danach 7,00 ct.
+      # Abweichende Werte (ct/kWh netto) z. B. so überschreiben:
+      # - from: 2026-01-01
+      #   tiers:
+      #     - up_to: 3500
+      #       price: 9.00
+      #     - price: 7.00
 
 supply_products:
   strom_flex:

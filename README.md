@@ -16,7 +16,8 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
 | **PV-Einspeisetarif Flex mit Fixpreis 2027** (Umstieg) | 7,00 ct fix für 2027, ab 2028 PV-Einspeisetarif Flex (zweiten Vertrag ab 1.1.2028 anlegen) | – |
 | **PV-Einspeisetarif Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) − 0,62 ct | – |
-| **PV-Einspeisetarif Öko+** (Bestand) | Fixpreis laut Gutschriften: 9,00 ct (Juli 2026), 7,00 ct (Nov. 2026); Wechseldatum vorläufig 1.11.2026. Nur gültig mit Öko+ beim Bezug | – |
+| **PV-Einspeisetarif Öko+** (Bestand, endet 31.12.2026) | Staffel je Kalenderjahr: 9,00 ct für die ersten 3.500 kWh, danach 7,00 ct (aus Gutschriften). Nur gültig mit Öko+ beim Bezug | – |
+| **PV-Einspeisetarif Standard** (Bestand) | 7,00 ct (2025: + 1,00 ct Sonderbonus) | – |
 
 **Netz Vorarlberg, NE 7 (2026, netto):** Netznutzung 4,96 ct (SNAP 3,97 ct im
 Sommerfenster mit Smart Meter) · Netzverlust 0,393 ct · Erneuerbaren-Förderbeitrag

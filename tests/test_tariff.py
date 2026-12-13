@@ -18,6 +18,7 @@ from tariff import (  # noqa: E402
     TariffDB,
     calculate_period,
     feed_in_price,
+    feed_in_split,
     fixed_costs,
     supply_price,
 )
@@ -188,17 +189,51 @@ def test_real_invoice_june_2026_tagnacht(db):
     assert inv.gross == 124.20
 
 
-@pytest.mark.parametrize(
-    ("month", "kwh", "credit"),
-    [(7, 640, 57.60), (11, 15, 1.05)],  # reale Gutschriften 2026
-)
-def test_real_feed_in_credit_oeko_plus(db, month, kwh, credit):
+# Reale Gutschriften PV-Einspeisetarif Öko+ 2026 (kWh, Gutschrift €, Jahresmenge davor)
+OEKO_PV_2026 = [
+    (1, 79, 7.11, 0),
+    (2, 155, 13.95, 79),
+    (3, 419, 37.71, 234),
+    (7, 640, 57.60, 2706),     # Apr–Jun ~2.110 kWh geschätzt aus HA-Zähler
+    (8, 454, 34.66, 3356),     # 144 kWh Stufe 1 + 310 kWh Stufe 2
+    (9, 680, 47.60, 3810),
+    (10, 313, 21.91, 4490),
+    (11, 15, 1.05, 4803),
+]
+
+
+@pytest.mark.parametrize(("month", "kwh", "credit", "before"), OEKO_PV_2026)
+def test_real_feed_in_credit_oeko_plus(db, month, kwh, credit, before):
     supply = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
     feed = [Contract(date(2020, 1, 1), "pv_oeko_plus")]
     start = t(2026, month, 1)
     end = t(2026, month + 1, 1)
-    inv = calculate_period(db, start, end, [], supply, S, exports=[(t(2026, month, 10, 12), kwh)], feed_in_contracts=feed)
+    inv = calculate_period(
+        db, start, end, [], supply, S, exports=[(t(2026, month, 10, 12), kwh)], feed_in_contracts=feed,
+        export_year_kwh=before,
+    )
     assert inv.feed_in_net == pytest.approx(credit)
+
+
+def test_feed_in_tier_split_august(db):
+    supply = [Contract(date(2026, 4, 1), "strom_tagnacht", True)]
+    feed = [Contract(date(2020, 1, 1), "pv_oeko_plus")]
+    parts = feed_in_split(db, t(2026, 8, 10, 12), feed, supply, None, 454, 3356)
+    assert [(fp.tier, fp.price, round(k, 3)) for fp, k in parts] == [(1, 9.0, 144), (2, 7.0, 310)]
+    # neues Jahr -> wieder Stufe 1
+    assert feed_in_price(db, t(2026, 1, 1, 12), feed, supply, None, 0).tier == 1
+
+
+def test_feed_in_2025_with_bonus(db):
+    supply = [Contract(date(2025, 1, 1), "strom_tagnacht", True)]
+    feed = [Contract(date(2025, 1, 1), "pv_standard"), Contract(date(2025, 11, 1), "pv_oeko_plus")]
+    # Gutschrift Okt 2025 – Jan 2026: 328 Standard, 82 + 25 Öko+ Stufe 2, 79 kWh Jan 2026 Stufe 1
+    inv = calculate_period(
+        db, t(2025, 10, 1), t(2026, 2, 1), [], supply, S,
+        exports=[(t(2025, 10, 10), 328), (t(2025, 11, 10), 82), (t(2025, 12, 10), 25), (t(2026, 1, 10), 79)],
+        feed_in_contracts=feed, export_year_kwh=5000,
+    )
+    assert inv.feed_in_net == pytest.approx(41.91)
 
 
 def test_feed_in_switch_2027_2028(db):

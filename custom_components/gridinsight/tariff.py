@@ -186,6 +186,9 @@ class FeedInPrice:
     condition_ok: bool = True
     note: str | None = None
     index_month: str | None = None
+    tier: int | None = None             # Mengenstaffel: 1, 2, ...
+    tier_limit: float | None = None     # kWh/Kalenderjahr, bis zu der diese Stufe gilt
+    tier_label: str | None = None
 
 
 @dataclass
@@ -346,12 +349,8 @@ def supply_price(
             raise
         energy, missing = 0.0, str(err)
 
-    for adj in ([] if missing else pv.get("adjustments", []) or []):
-        if "until" in adj and d > _to_date(adj["until"]):
-            continue
-        if "from" in adj and d < _to_date(adj["from"]):
-            continue
-        energy += float(adj["value"])
+    if not missing:
+        energy += _adjustments(pv, d)
 
     oeko = 0.0
     if contract.oeko_plus:
@@ -413,13 +412,35 @@ def _supply_energy(db, product, contract, pv, local, d, settings, market, when) 
     return energy, band, spot
 
 
+def _adjustments(pv: dict, d: date) -> float:
+    """Summe der am Tag d gültigen Zu-/Abschläge (Rabatte, Boni) in ct/kWh."""
+    total = 0.0
+    for adj in pv.get("adjustments", []) or []:
+        if "until" in adj and d > _to_date(adj["until"]):
+            continue
+        if "from" in adj and d < _to_date(adj["from"]):
+            continue
+        total += float(adj["value"])
+    return total
+
+
+def _fmt_kwh(value: float) -> str:
+    return f"{value:,.0f}".replace(",", ".")
+
+
 def feed_in_price(
     db: TariffDB,
     when: datetime,
     contracts: Iterable[Contract],
     supply_contracts: Iterable[Contract],
     market: MarketData | None = None,
+    year_kwh: float = 0.0,
 ) -> FeedInPrice:
+    """Einspeisevergütung (ct/kWh netto) für die nächste kWh.
+
+    `year_kwh`: im Kalenderjahr bereits eingespeiste Menge – nötig für
+    Tarife mit Mengenstaffel (`tiers`).
+    """
     market = market or NoMarketData()
     local = to_local(when)
     d = local.date()
@@ -436,8 +457,23 @@ def feed_in_price(
     estimated = False
     index_month = None
     note = None
+    tier = tier_limit = tier_label = None
     ptype = product["type"]
-    if ptype == "fixed":
+    if ptype == "fixed" and pv.get("tiers"):
+        lower = 0.0
+        for n, step in enumerate(pv["tiers"], start=1):
+            limit = step.get("up_to")
+            if limit is None or year_kwh < float(limit):
+                price = float(step["price"])
+                tier, tier_limit = n, (float(limit) if limit is not None else None)
+                tier_label = (
+                    f"Stufe {n} (bis {_fmt_kwh(tier_limit)} kWh/Jahr)"
+                    if tier_limit is not None
+                    else f"Stufe {n} (über {_fmt_kwh(lower)} kWh/Jahr)"
+                )
+                break
+            lower = float(limit)
+    elif ptype == "fixed":
         price = float(pv["price"])
     elif ptype == "monthly_index":
         month = month_key(d)
@@ -460,6 +496,7 @@ def feed_in_price(
         price = spot - float(pv.get("deduction", 0.0))
     else:
         raise PriceUnavailable(f"Unbekannter Produkttyp {ptype}")
+    price += _adjustments(pv, d)
 
     condition_ok = True
     required = product.get("requires_supply_option")
@@ -478,7 +515,35 @@ def feed_in_price(
         condition_ok=condition_ok,
         note=note,
         index_month=index_month,
+        tier=tier,
+        tier_limit=tier_limit,
+        tier_label=tier_label,
     )
+
+
+def feed_in_split(
+    db: TariffDB,
+    when: datetime,
+    contracts: Iterable[Contract],
+    supply_contracts: Iterable[Contract],
+    market: MarketData | None,
+    kwh: float,
+    year_kwh: float = 0.0,
+) -> list[tuple[FeedInPrice, float]]:
+    """kWh auf die Preise verteilen – überschreitet die Menge eine Staffelgrenze,
+    wird sie aufgeteilt (wie auf der Gutschrift: "Stufe 1" / "Stufe 2")."""
+    contracts, supply_contracts = list(contracts), list(supply_contracts)
+    parts: list[tuple[FeedInPrice, float]] = []
+    rest, done = kwh, year_kwh
+    while rest > 1e-9:
+        fp = feed_in_price(db, when, contracts, supply_contracts, market, done)
+        take = rest if fp.tier_limit is None else min(rest, max(fp.tier_limit - done, 0.0))
+        if take <= 1e-9:  # Sicherheitsnetz gegen Endlosschleife
+            take = rest
+        parts.append((fp, take))
+        rest -= take
+        done += take
+    return parts
 
 
 def fixed_costs(
@@ -664,12 +729,14 @@ def calculate_period(
     market: MarketData | None = None,
     exports: Iterable[tuple[datetime, float]] = (),
     feed_in_contracts: Iterable[Contract] = (),
+    export_year_kwh: float = 0.0,
 ) -> Invoice:
     """Rechnet einen Abrechnungszeitraum nach.
 
     `imports`/`exports`: (Intervallbeginn, kWh) – z.B. Viertelstunden- oder
     Stundenwerte.  Gleiche Preise werden wie auf einer Rechnung zu einer
-    Position zusammengefasst.
+    Position zusammengefasst.  `export_year_kwh`: Einspeisung im selben
+    Kalenderjahr vor `start` (für Einspeisetarife mit Mengenstaffel).
     """
     contracts = list(contracts)
     feed_in_contracts = list(feed_in_contracts)
@@ -740,24 +807,35 @@ def calculate_period(
 
     fi_buckets: dict[tuple[str, float], float] = defaultdict(float)
     fi_spot = [0.0, 0.0]
-    for when, kwh in exports:
+    ytd, ytd_year = export_year_kwh, to_local(start).year
+    for when, kwh in sorted(exports, key=lambda e: e[0]):
         if not kwh or not feed_in_contracts:
             continue
+        year = to_local(when).year
+        if year != ytd_year:
+            ytd, ytd_year = 0.0, year
         try:
-            fp = feed_in_price(db, when, feed_in_contracts, contracts, market)
+            parts = feed_in_split(db, when, feed_in_contracts, contracts, market, kwh, ytd)
         except PriceUnavailable as err:
             if str(err) not in invoice.warnings:
                 invoice.warnings.append(str(err))
             continue
         invoice.export_kwh += kwh
-        if db.feed_in_products()[fp.product]["type"] == "spot":
-            fi_spot[0] += kwh
-            fi_spot[1] += kwh * fp.price / 100
-        else:
-            label = fp.product_name + (f" {fp.index_month}" if fp.index_month else "") + (" (geschätzt)" if fp.estimated else "")
-            fi_buckets[(label, round(fp.price, 6))] += kwh
-        if not fp.condition_ok and fp.note and fp.note not in invoice.warnings:
-            invoice.warnings.append(fp.note)
+        ytd += kwh
+        for fp, part in parts:
+            if db.feed_in_products()[fp.product]["type"] == "spot":
+                fi_spot[0] += part
+                fi_spot[1] += part * fp.price / 100
+            else:
+                label = (
+                    fp.product_name
+                    + (f" – {fp.tier_label}" if fp.tier_label else "")
+                    + (f" {fp.index_month}" if fp.index_month else "")
+                    + (" (geschätzt)" if fp.estimated else "")
+                )
+                fi_buckets[(label, round(fp.price, 6))] += part
+            if not fp.condition_ok and fp.note and fp.note not in invoice.warnings:
+                invoice.warnings.append(fp.note)
     for (label, rate), kwh in fi_buckets.items():
         invoice.feed_in_lines.append(InvoiceLine("Einspeisung", label, kwh, "kWh", rate, kwh * rate / 100))
     if fi_spot[0]:

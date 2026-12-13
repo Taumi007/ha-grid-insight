@@ -50,6 +50,7 @@ from .tariff import (
     TariffDB,
     active_contract,
     feed_in_price,
+    feed_in_split,
     fixed_costs,
     fixed_costs_between,
     supply_price,
@@ -181,7 +182,9 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_setup(self) -> None:
         stored = await self._store.async_load()
         if stored:
-            self._state.update({k: v for k, v in stored.items() if k in ("last", "acc", "backfilled")})
+            self._state.update(
+                {k: v for k, v in stored.items() if k in ("last", "acc", "backfilled", "export_year_offset")}
+            )
             self.market.load_dict(stored.get("market"))
         tracked = [e for e in (self.opts.get(CONF_IMPORT_SENSOR), self.opts.get(CONF_EXPORT_SENSOR)) if e]
         self._unsubs.append(async_track_state_change_event(self.hass, tracked, self._on_energy_change))
@@ -221,6 +224,14 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Spotpreise %s–%s nicht ladbar: %s", day, chunk_end, err)
                 day = chunk_end + timedelta(days=1)
+
+        # Einspeisung im selben Jahr vor dem Startpunkt (für Staffeltarife)
+        year_start = datetime(start.year, 1, 1, tzinfo=TZ)
+        offset = 0.0
+        if start > year_start and entities["export"]:
+            before, _ = await async_read_statistics(self.hass, {"export": entities["export"]}, year_start, start, "day")
+            offset = sum(kwh for _, kwh in before["export"])
+        self._state["export_year_offset"] = {"year": start.year, "kwh": offset}
 
         self._state["acc"] = {"import": {}, "export": {}}
         booked = {"import": 0.0, "export": 0.0}
@@ -322,8 +333,11 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 comps = {k: kwh * v / 100 for k, v in price.components().items()}
                 gross = price.gross(sum(comps.values()))
             else:
-                fp = feed_in_price(self.db, when, self.feed_in_contracts, self.supply_contracts, market)
-                comps = {"verguetung": kwh * fp.price / 100}
+                parts = feed_in_split(
+                    self.db, when, self.feed_in_contracts, self.supply_contracts, market, kwh,
+                    self.export_year_kwh(local),
+                )
+                comps = {"verguetung": sum(part * fp.price / 100 for fp, part in parts)}
                 gross = comps["verguetung"]
         except PriceUnavailable as err:
             _LOGGER.debug("Keine Kostenbuchung für %s: %s", kind, err)
@@ -337,6 +351,14 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             acc["gross"] += gross
             for comp, value in comps.items():
                 acc["net"][comp] = acc["net"].get(comp, 0.0) + value
+
+    def export_year_kwh(self, local: datetime) -> float:
+        """Im Kalenderjahr bereits eingespeiste kWh (für Staffeltarife)."""
+        total = self.acc("export", "year", local)["kwh"]
+        offset = self._state.get("export_year_offset") or {}
+        if offset.get("year") == local.year:
+            total += float(offset.get("kwh", 0.0))
+        return total
 
     def acc(self, kind: str, period: str, now: datetime | None = None) -> dict[str, Any]:
         local = (now or dt_util.now()).astimezone(TZ)
@@ -491,7 +513,10 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self.opts.get(CONF_EXPORT_SENSOR) and self.feed_in_contracts:
             fp: FeedInPrice | None = None
             try:
-                fp = feed_in_price(self.db, now, self.feed_in_contracts, self.supply_contracts, self.market)
+                fp = feed_in_price(
+                    self.db, now, self.feed_in_contracts, self.supply_contracts, self.market,
+                    self.export_year_kwh(local),
+                )
             except PriceUnavailable as err:
                 data["feed_in_error"] = str(err)
             data["feed_in"] = fp

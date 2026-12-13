@@ -129,6 +129,13 @@ async def _calculate(hass: HomeAssistant, coordinator: GridInsightCoordinator, v
     )
     imports, exports = rows["import"], rows["export"]
 
+    # Einspeisung im selben Kalenderjahr vor "von" (Staffeltarife, z. B. PV Öko+)
+    export_year_kwh = 0.0
+    year_start = datetime(von.year, 1, 1, tzinfo=TZ)
+    if opts.get(CONF_EXPORT_SENSOR) and start > year_start:
+        before, _ = await async_read_statistics(hass, {"export": opts.get(CONF_EXPORT_SENSOR)}, year_start, start, "day")
+        export_year_kwh = sum(kwh for _, kwh in before["export"])
+
     if coordinator._uses("supply", "spot") or coordinator._uses("feed_in", "spot"):
         chunk = von
         while chunk <= bis:
@@ -150,6 +157,7 @@ async def _calculate(hass: HomeAssistant, coordinator: GridInsightCoordinator, v
             HourlyMarket(coordinator.market),
             exports,
             coordinator.feed_in_contracts if opts.get(CONF_EXPORT_SENSOR) else [],
+            export_year_kwh,
         )
     )
     result = invoice.as_dict()
