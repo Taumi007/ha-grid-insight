@@ -117,3 +117,10 @@ Energie 61,63 · Netz 35,93 · Abgaben 5,94 · brutto 124,20 €.
 pip install pytest-homeassistant-custom-component
 pytest
 ```
+
+## Releases
+
+Bei jedem Push auf `main` laufen die Tests (GitHub Actions). Ist die `version`
+in `custom_components/gridinsight/manifest.json` neu, entsteht automatisch der
+Tag `vX.Y.Z` mit GitHub-Release, und HACS zeigt das Update an. Für ein neues
+Release also nur die Version im Manifest erhöhen.

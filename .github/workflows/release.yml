@@ -1,0 +1,59 @@
+name: Test & Release
+
+# Bei jedem Push auf main: Tests laufen lassen. Ist die Version in
+# custom_components/gridinsight/manifest.json neu (noch kein Tag vX.Y.Z),
+# wird automatisch Tag + GitHub-Release erstellt -> HACS bietet das Update an.
+# Für ein neues Release also nur "version" im Manifest erhöhen.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Abhängigkeiten
+        run: pip install pytest-homeassistant-custom-component==0.13.316 pytest-freezer pyyaml
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider
+
+  release:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version aus manifest.json
+        id: version
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('custom_components/gridinsight/manifest.json'))['version'])")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag v$version existiert schon - kein Release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Release erstellen
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --target "$GITHUB_SHA" \
+            --title "GridInsight ${{ steps.version.outputs.tag }}" \
+            --generate-notes ${prev:+--notes-start-tag "$prev"}
