@@ -4,6 +4,7 @@ import { CATS, MDI, TYPE_LABEL, UST, ct, dateLabel, eur, h, icon, kwh, monthLabe
 import { columnChart, lineChart, signedChart, sparkline, stackBar } from "./charts.js";
 import { ConsumptionView } from "./consumption-view.js";
 import { PricesView } from "./prices-view.js";
+import { OwnTariffsView } from "./own-tariffs-view.js";
 import { InvoicesView } from "./invoices-view.js";
 
 const TABS = [["overview", "Übersicht"], ["months", "Monate"], ["usage", "Verbrauch"], ["tariffs", "Tarife"], ["invoices", "Rechnungen"]];
@@ -48,6 +49,7 @@ class GridInsightPanel extends HTMLElement {
     this.invoices = new InvoicesView(this);
     this.usage = new ConsumptionView(this);
     this.prices = new PricesView(this);
+    this.own = new OwnTariffsView(this);
     this.hiddenCats = new Set();
     this.perKwh = false;
   }
@@ -189,6 +191,7 @@ class GridInsightPanel extends HTMLElement {
         this.invoices = new InvoicesView(this);
         this.usage = new ConsumptionView(this);
         this.prices = new PricesView(this);
+        this.own = new OwnTariffsView(this);
         if (this.tab === "invoices") this.invoices.load();
         if (this.tab === "usage") this.usage.load();
         this.refresh(true);
@@ -547,6 +550,7 @@ class GridInsightPanel extends HTMLElement {
   viewTariffs() {
     const wrap = h("div");
     wrap.append(h("div", { class: "grid" }, this.panelTimeline()));
+    wrap.append(h("div", { class: "grid" }, this.own.panel()));
     wrap.append(h("div", { class: "grid" }, this.prices.panel()));
     wrap.append(h("div", { class: "grid" }, this.panelCompare()));
     wrap.append(h("div", { class: "grid" }, this.panelModels()));

@@ -174,7 +174,12 @@ class GridInsightOptionsFlow(OptionsFlow):
 
     async def _get_db(self) -> TariffDB:
         if self._db is None:
-            self._db = await self.hass.async_add_executor_job(TariffDB.load, self.hass.config.path(CUSTOM_TARIFF_FILE))
+            # geladen: mit den im Panel angelegten eigenen Tarifen
+            coordinator = getattr(self.config_entry, "runtime_data", None)
+            if coordinator is not None and getattr(coordinator, "tariff_db", None) is not None:
+                self._db = coordinator.tariff_db
+            else:
+                self._db = await self.hass.async_add_executor_job(TariffDB.load, self.hass.config.path(CUSTOM_TARIFF_FILE))
         return self._db
 
     @property

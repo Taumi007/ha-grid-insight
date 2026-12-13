@@ -229,11 +229,11 @@ table.mini-table tr.sum td { font-weight: 600; }
 .inv-card .kv { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-variant-numeric: tabular-nums; }
 .inv-card .inv-more { padding: 10px 6px 0 0; }
 .inv-form { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 12px 16px; width: 100%; align-items: end; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 12px 16px; width: 100%; align-items: start; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field .l { font-size: 12px; color: var(--gi-sub); }
 .field input { width: 100%; box-sizing: border-box; height: 36px; }
-.field.check { flex-direction: row; align-items: center; gap: 8px; height: 36px; }
+.field.check { flex-direction: row; align-items: center; gap: 8px; min-height: 36px; margin-top: 18px; }
 .field.check input { width: 18px; height: 18px; }
 .inv-details { width: 100%; }
 .inv-details summary { cursor: pointer; color: var(--gi-sub); font-size: 13px; margin-bottom: 10px; }

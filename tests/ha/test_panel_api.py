@@ -170,13 +170,19 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         assert pv["mengen"]["brutto"] > 0
         old = next(r for r in inv["rechnungen"] if r["von"] == "2025-12-01")["vergleich"]
         assert any("Energiepreis" in w or "Liefervertrag" in w for w in old["hinweise"])
+        # Zählergebühr Einspeisung: ohne eigenen Einspeisezähler in den Einstellungen 0 € + Hinweis
+        await call({"type": "gridinsight/invoice/save", "rechnung": {
+            "art": "messentgelt", "von": "2026-10-01", "bis": "2026-10-31", "brutto": "1,92", "kwh": 99, "bezeichnung": "Zähler Oktober"}})
         # gespeichert: nach Neuladen der Integration noch da
         tmp = await call({"type": "gridinsight/invoice/save", "rechnung": {"von": "2026-01-01", "bis": "2026-01-31", "brutto": 1}})
         await call({"type": "gridinsight/invoice/delete", "rechnung_id": tmp["rechnung"]["id"]})
         await client.send_json_auto_id({"type": "gridinsight/invoice/delete", "rechnung_id": tmp["rechnung"]["id"]})
         assert not (await client.receive_json())["success"]
         out["invoices"] = await call({"type": "gridinsight/invoices"})
-        assert len(out["invoices"]["rechnungen"]) == 4
+        assert len(out["invoices"]["rechnungen"]) == 5
+        fee = next(r for r in out["invoices"]["rechnungen"] if r["art"] == "messentgelt")
+        assert fee["kwh"] is None and fee["tarife"] == [] and fee["vergleich"]["mengen"]["abweichung"] == 1.92
+        assert "Einspeisezähler" in fee["vergleich"]["hinweise"][0]
         tarife = {r["von"]: r["tarife"] for r in out["invoices"]["rechnungen"]}
         assert tarife["2026-06-01"] and tarife["2026-08-01"] and tarife["2025-12-01"] == []
 
@@ -198,8 +204,42 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
         assert v["energy"] == 18.5 and v["base_fee_year"] == 21.0
         tmp_price = (await call({"type": "gridinsight/price/save", "preis": {"art": "feed_in", "product": "pv_oeko_plus", "from": "2026-12-01", "energy": "5"}}))["preis"]
         await call({"type": "gridinsight/price/delete", "preis_id": tmp_price["id"]})
+        assert [p["id"] for p in (await call({"type": "gridinsight/prices"}))["preise"]] == [saved_price["id"]]
+
+        # eigene Tarife: im Vergleich, Preisänderung möglich, als Vertrag übernehmen
+        await client.send_json_auto_id({"type": "gridinsight/tariff/save", "tarif": {"art": "supply", "typ": "fixed", "name": ""}})
+        res = await client.receive_json()
+        assert not res["success"] and "Name" in res["error"]["message"]
+        own = (await call({"type": "gridinsight/tariff/save", "tarif": {
+            "art": "supply", "typ": "tagnacht", "name": "Anbieter X TagNacht", "energy": "14,9", "energy_night": "11,5", "base_fee_year": "48"}}))["tarif"]
+        cmp2 = await call({"type": "gridinsight/compare"})
+        mine = next(r for r in cmp2["results"] if r["product"] == own["id"])
+        assert mine["name"] == "Anbieter X TagNacht" and mine["complete"] and mine["total"] > 0
+        plist = await call({"type": "gridinsight/prices"})
+        assert next(p for p in plist["produkte"] if p["product"] == own["id"])["user"]
+        assert plist["tarife"][0]["id"] == own["id"] and not plist["tarife"][0]["in_use"]
+        own_price = (await call({"type": "gridinsight/price/save", "preis": {"art": "supply", "product": own["id"], "from": "2027-01-01", "energy": "16"}}))["preis"]
+        tmp_own = (await call({"type": "gridinsight/tariff/save", "tarif": {"art": "supply", "typ": "spot", "name": "Temp", "markup": "1"}}))["tarif"]
+        await call({"type": "gridinsight/tariff/delete", "tarif_id": tmp_own["id"]})
+        pv_own = (await call({"type": "gridinsight/tariff/save", "vertrag_ab": "2029-01-01", "tarif": {
+            "art": "feed_in", "typ": "fixed", "name": "PV Anbieter Y", "energy": "6,5"}}))
+        assert pv_own["reload"]
+        await hass.async_block_till_done()
+        coord = entry.runtime_data
+        assert coord.feed_in_contracts[-1].product == pv_own["tarif"]["id"]
+        await client.send_json_auto_id({"type": "gridinsight/tariff/delete", "tarif_id": pv_own["tarif"]["id"]})
+        res = await client.receive_json()
+        assert not res["success"] and "Vertrag" in res["error"]["message"]
         out["prices"] = await call({"type": "gridinsight/prices"})
-        assert [p["id"] for p in out["prices"]["preise"]] == [saved_price["id"]]
+        assert {t["name"]: t["in_use"] for t in out["prices"]["tarife"]} == {"Anbieter X TagNacht": False, "PV Anbieter Y": True}
+        assert len(out["prices"]["preise"]) == 2
+        # Einstellungen: eigener Tarif auswählbar
+        res = await hass.config_entries.options.async_init(entry.entry_id)
+        res = await hass.config_entries.options.async_configure(res["flow_id"], {"next_step_id": "add_supply"})
+        choices = [o["value"] for v in res["data_schema"].schema.values() if hasattr(v, "config")
+                   for o in v.config.get("options", []) if isinstance(o, dict)]
+        assert own["id"] in choices, choices
+        hass.config_entries.options.async_abort(res["flow_id"])
 
         if os.environ.get("GI_WRITE_HARNESS"):
             HARNESS.mkdir(exist_ok=True)
@@ -207,8 +247,9 @@ async def test_panel_api(hass: HomeAssistant, hass_ws_client, freezer) -> None:
 
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
-        assert len(entry.runtime_data.invoices) == 4
-        assert len(entry.runtime_data.prices) == 1
+        assert len(entry.runtime_data.invoices) == 5
+        assert len(entry.runtime_data.prices) == 2 and len(entry.runtime_data.tariffs) == 2
+        assert own_price["product"] in entry.runtime_data.db.supply_products()
         assert entry.runtime_data.db.version_at(entry.runtime_data.db.supply_products()["strom_tagnacht"]["versions"], date(2027, 5, 1))["energy"] == 18.5
 
     assert await hass.config_entries.async_unload(entry.entry_id)

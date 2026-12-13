@@ -2,13 +2,13 @@
  "entries": {
   "entries": [
    {
-    "entry_id": "01M9RERQB6YCQHZD6E01N4T7TE",
+    "entry_id": "01M9RFX137G3JTVBR7109AQJQK",
     "title": "Strom"
    }
   ]
  },
  "overview": {
-  "entry_id": "01M9RERQB6YCQHZD6E01N4T7TE",
+  "entry_id": "01M9RFX137G3JTVBR7109AQJQK",
   "title": "Strom",
   "now": "2026-12-13T20:07:00+01:00",
   "contract": {
@@ -5040,7 +5040,7 @@
  "invoices": {
   "rechnungen": [
    {
-    "id": "1666bc56e8914983989fc17a12782988",
+    "id": "37bc3e8ad72d468aa2686ac332722a75",
     "art": "bezug",
     "von": "2026-11-01",
     "bis": "2026-11-30",
@@ -5055,7 +5055,7 @@
      "vkw Strom TagNacht (Bestandsprodukt) Öko+"
     ],
     "vergleich": {
-     "id": "1666bc56e8914983989fc17a12782988",
+     "id": "37bc3e8ad72d468aa2686ac332722a75",
      "zaehler": {
       "netto": 126.63,
       "brutto": 151.95,
@@ -5343,7 +5343,36 @@
     }
    },
    {
-    "id": "4b28977376b24082aba3e3f99d2f0602",
+    "id": "61bfc1393387414cbcb9710a989e8d91",
+    "art": "messentgelt",
+    "von": "2026-10-01",
+    "bis": "2026-10-31",
+    "bezeichnung": "Zähler Oktober",
+    "brutto": 1.92,
+    "kwh": null,
+    "kwh_tag": null,
+    "kwh_nacht": null,
+    "netto": null,
+    "gruppen": {},
+    "tarife": [],
+    "vergleich": {
+     "id": "61bfc1393387414cbcb9710a989e8d91",
+     "zaehler": null,
+     "mengen": {
+      "netto": 0.0,
+      "brutto": 0.0,
+      "kwh": null,
+      "positionen": [],
+      "abweichung": 1.92
+     },
+     "gemessen_kwh": null,
+     "hinweise": [
+      "In den Einstellungen ist kein eigener Einspeisezähler gewählt – berechnet 0 €"
+     ]
+    }
+   },
+   {
+    "id": "7333f4b19c954b8f9a5d3462eb57ca67",
     "art": "einspeisung",
     "von": "2026-08-01",
     "bis": "2026-08-31",
@@ -5358,7 +5387,7 @@
      "Strom PV-Einspeisetarif Öko+ (Bestandstarif)"
     ],
     "vergleich": {
-     "id": "4b28977376b24082aba3e3f99d2f0602",
+     "id": "7333f4b19c954b8f9a5d3462eb57ca67",
      "zaehler": {
       "brutto": 50.94,
       "netto": 50.94,
@@ -5392,7 +5421,7 @@
     }
    },
    {
-    "id": "1cf0d9d9e1ec42c680ab76066cfffa7a",
+    "id": "ed8008e087bb485990ff98b7d4ebe05b",
     "art": "bezug",
     "von": "2026-06-01",
     "bis": "2026-06-30",
@@ -5411,7 +5440,7 @@
      "vkw Strom TagNacht (Bestandsprodukt) Öko+"
     ],
     "vergleich": {
-     "id": "1cf0d9d9e1ec42c680ab76066cfffa7a",
+     "id": "ed8008e087bb485990ff98b7d4ebe05b",
      "zaehler": {
       "netto": 53.01,
       "brutto": 63.61,
@@ -5715,7 +5744,7 @@
     }
    },
    {
-    "id": "1988ad4375c5440aaf0e9af29de94a40",
+    "id": "6152e452a7a044cb958e02cdf3a243fe",
     "art": "bezug",
     "von": "2025-12-01",
     "bis": "2025-12-31",
@@ -5728,7 +5757,7 @@
     "gruppen": {},
     "tarife": [],
     "vergleich": {
-     "id": "1988ad4375c5440aaf0e9af29de94a40",
+     "id": "6152e452a7a044cb958e02cdf3a243fe",
      "zaehler": {
       "netto": 76.92,
       "brutto": 92.3,
@@ -5909,7 +5938,7 @@
  "prices": {
   "preise": [
    {
-    "id": "25590f68aeb84cebad51847d55e9d39e",
+    "id": "d19772b3149a475ea84140d05e1c155d",
     "art": "supply",
     "product": "strom_tagnacht",
     "from": "2027-04-01",
@@ -5921,6 +5950,20 @@
     "rabatt_night": -3.0,
     "rabatt_until": "2028-03-31",
     "name": "vkw Strom TagNacht (Bestandsprodukt)"
+   },
+   {
+    "id": "9cc84ce9c0a74117a17b44dfa0f068a7",
+    "art": "supply",
+    "product": "eigen_37a903ef25",
+    "from": "2027-01-01",
+    "bezeichnung": "",
+    "energy": 16.0,
+    "energy_night": null,
+    "base_fee_year": null,
+    "rabatt": null,
+    "rabatt_night": null,
+    "rabatt_until": null,
+    "name": "Anbieter X TagNacht"
    }
   ],
   "produkte": [
@@ -5929,6 +5972,7 @@
     "product": "strom_tagnacht",
     "name": "vkw Strom TagNacht (Bestandsprodukt)",
     "in_use": true,
+    "user": false,
     "has_night": true,
     "current": {
      "from": "2026-04-01",
@@ -5948,9 +5992,31 @@
    },
    {
     "art": "feed_in",
+    "product": "eigen_f1357cc1a4",
+    "name": "PV Anbieter Y",
+    "in_use": true,
+    "user": true,
+    "has_night": false,
+    "current": {
+     "from": "2000-01-01",
+     "energy": 6.5,
+     "energy_night": null,
+     "base_fee_year": null,
+     "rabatt": null,
+     "rabatt_night": null,
+     "rabatt_until": null,
+     "tiers": false
+    },
+    "versions": [
+     "2000-01-01"
+    ]
+   },
+   {
+    "art": "feed_in",
     "product": "pv_flex_fixpreis_2027",
     "name": "PV-Einspeisetarif Flex mit Fixpreis 2027 (Umstiegsangebot)",
     "in_use": true,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2027-01-01",
@@ -5971,6 +6037,7 @@
     "product": "pv_oeko_plus",
     "name": "Strom PV-Einspeisetarif Öko+ (Bestandstarif)",
     "in_use": true,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2025-01-01",
@@ -5988,9 +6055,32 @@
    },
    {
     "art": "supply",
+    "product": "eigen_37a903ef25",
+    "name": "Anbieter X TagNacht",
+    "in_use": false,
+    "user": true,
+    "has_night": true,
+    "current": {
+     "from": "2000-01-01",
+     "energy": 14.9,
+     "energy_night": 11.5,
+     "base_fee_year": 48.0,
+     "rabatt": null,
+     "rabatt_night": null,
+     "rabatt_until": null,
+     "tiers": false
+    },
+    "versions": [
+     "2000-01-01",
+     "2027-01-01"
+    ]
+   },
+   {
+    "art": "supply",
     "product": "mbs_tagnacht",
     "name": "mbs Strom TagNacht (Montafonerbahn)",
     "in_use": false,
+    "user": false,
     "has_night": true,
     "current": {
      "from": "2025-04-01",
@@ -6018,6 +6108,7 @@
     "product": "strom_duo",
     "name": "vkw Strom Duo (reduzierter Sommertarif)",
     "in_use": false,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2026-04-01",
@@ -6038,6 +6129,7 @@
     "product": "strom_einfach",
     "name": "vkw Strom Einfach (Bestandsprodukt)",
     "in_use": false,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2026-04-01",
@@ -6058,6 +6150,7 @@
     "product": "strom_waerme",
     "name": "vkw Strom Wärme (Bestandsprodukt, eigener Zähler)",
     "in_use": false,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2026-04-01",
@@ -6078,6 +6171,7 @@
     "product": "pv_standard",
     "name": "Strom PV-Einspeisetarif Standard (Bestandstarif)",
     "in_use": false,
+    "user": false,
     "has_night": false,
     "current": {
      "from": "2025-01-01",
@@ -6094,6 +6188,38 @@
      "2024-01-01",
      "2025-01-01"
     ]
+   }
+  ],
+  "tarife": [
+   {
+    "id": "eigen_37a903ef25",
+    "art": "supply",
+    "typ": "tagnacht",
+    "name": "Anbieter X TagNacht",
+    "from": "2000-01-01",
+    "energy": 14.9,
+    "energy_night": 11.5,
+    "markup": null,
+    "base_fee_year": 48.0,
+    "rabatt": null,
+    "rabatt_night": null,
+    "rabatt_until": null,
+    "in_use": false
+   },
+   {
+    "id": "eigen_f1357cc1a4",
+    "art": "feed_in",
+    "typ": "fixed",
+    "name": "PV Anbieter Y",
+    "from": "2000-01-01",
+    "energy": 6.5,
+    "energy_night": null,
+    "markup": null,
+    "base_fee_year": null,
+    "rabatt": null,
+    "rabatt_night": null,
+    "rabatt_until": null,
+    "in_use": true
    }
   ]
  }

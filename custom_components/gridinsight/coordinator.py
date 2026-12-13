@@ -36,7 +36,9 @@ from .const import (
 )
 from .invoices import normalize as normalize_invoice
 from .prices import apply as apply_prices
+from .prices import PriceError
 from .prices import normalize as normalize_price
+from .prices import normalize_tariff
 from .market import (
     ENERGY_CHARTS_URL,
     VKW_FLEX_URL,
@@ -196,6 +198,8 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.invoices: list[dict[str, Any]] = []
         self._price_store: Store = Store(hass, INVOICE_STORE_VERSION, price_store_key(entry.entry_id))
         self.prices: list[dict[str, Any]] = []
+        self.tariffs: list[dict[str, Any]] = []     # eigene Tarife (gleicher Speicher)
+        self.tariff_db = db                          # Basis + eigene Tarife, ohne Preisänderungen
         self._state: dict[str, Any] = {"last": {}, "acc": {"import": {}, "export": {}}}
         self._fetched: dict[str, datetime] = {}
         self._unsubs: list = []
@@ -235,15 +239,20 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return True
 
     def _apply_prices(self) -> None:
-        """Eigene Preisänderungen über die Tarifdaten legen; Zwischenergebnisse verwerfen."""
-        self.db = TariffDB(apply_prices(self.base_db.data, self.prices)) if self.prices else self.base_db
+        """Eigene Tarife und Preisänderungen über die Tarifdaten legen; Zwischenergebnisse verwerfen."""
+        base = self.base_db.data
+        self.tariff_db = TariffDB(apply_prices(base, [], self.tariffs)) if self.tariffs else self.base_db
+        self.db = TariffDB(apply_prices(base, self.prices, self.tariffs)) if self.prices or self.tariffs else self.base_db
         self.panel_cache.clear()
+
+    async def _save_prices(self) -> None:
+        await self._price_store.async_save({"preise": self.prices, "tarife": self.tariffs})
 
     async def async_save_price(self, data: dict[str, Any]) -> dict[str, Any]:
         """Preisänderung anlegen/ersetzen. PriceError bei ungültiger Eingabe."""
-        entry = normalize_price(data, self.base_db)
+        entry = normalize_price(data, self.tariff_db)
         self.prices = sorted([p for p in self.prices if p["id"] != entry["id"]] + [entry], key=lambda p: (p["from"], p["product"]))
-        await self._price_store.async_save({"preise": self.prices})
+        await self._save_prices()
         self._apply_prices()
         await self.async_request_refresh()
         return entry
@@ -253,7 +262,55 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.prices = [p for p in self.prices if p["id"] != price_id]
         if len(self.prices) == before:
             return False
-        await self._price_store.async_save({"preise": self.prices})
+        await self._save_prices()
+        self._apply_prices()
+        await self.async_request_refresh()
+        return True
+
+    def tariff_in_use(self, tariff_id: str) -> bool:
+        return any(c.product == tariff_id for c in self.supply_contracts + self.feed_in_contracts)
+
+    async def async_save_tariff(
+        self, data: dict[str, Any], contract_from: str | None = None, oeko_plus: bool = False
+    ) -> dict[str, Any]:
+        """Eigenen Tarif anlegen/ersetzen; optional ab einem Datum als Vertrag übernehmen.
+
+        Mit Vertrag werden die Einstellungen geändert -> die Integration lädt neu.
+        """
+        tariff = normalize_tariff(data, self.tariffs)
+        old = next((t for t in self.tariffs if t["id"] == tariff["id"]), None)
+        if old and old["typ"] != tariff["typ"] and any(p["product"] == tariff["id"] for p in self.prices):
+            raise PriceError("Preismodell nicht änderbar, solange es Preisänderungen dafür gibt")
+        start = None
+        if contract_from:
+            try:
+                start = date.fromisoformat(contract_from)
+            except ValueError as err:
+                raise PriceError("Vertrag ab: Datum im Format JJJJ-MM-TT") from err
+        self.tariffs = sorted([t for t in self.tariffs if t["id"] != tariff["id"]] + [tariff], key=lambda t: t["name"].casefold())
+        await self._save_prices()
+        self._apply_prices()
+        if start is not None:
+            key = CONF_SUPPLY_CONTRACTS if tariff["art"] == "supply" else CONF_FEED_IN_CONTRACTS
+            opts = dict(self.config_entry.options)
+            contracts = [c for c in opts.get(key, []) if c["from"] != start.isoformat()]
+            contracts.append({"from": start.isoformat(), "product": tariff["id"],
+                              "oeko_plus": bool(oeko_plus) and tariff["art"] == "supply"})
+            opts[key] = sorted(contracts, key=lambda c: c["from"])
+            self.hass.config_entries.async_update_entry(self.config_entry, options=opts)  # lädt neu
+        else:
+            await self.async_request_refresh()
+        return tariff
+
+    async def async_delete_tariff(self, tariff_id: str) -> bool:
+        """Eigenen Tarif samt seinen Preisänderungen löschen. PriceError, solange ein Vertrag ihn nutzt."""
+        if not any(t["id"] == tariff_id for t in self.tariffs):
+            return False
+        if self.tariff_in_use(tariff_id):
+            raise PriceError("Der Tarif ist als Vertrag eingetragen – erst den Vertrag in den Einstellungen entfernen")
+        self.tariffs = [t for t in self.tariffs if t["id"] != tariff_id]
+        self.prices = [p for p in self.prices if p["product"] != tariff_id]
+        await self._save_prices()
         self._apply_prices()
         await self.async_request_refresh()
         return True
@@ -261,7 +318,8 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_setup(self) -> None:
         stored_prices = await self._price_store.async_load()
         self.prices = list((stored_prices or {}).get("preise", []))
-        if self.prices:
+        self.tariffs = list((stored_prices or {}).get("tarife", []))
+        if self.prices or self.tariffs:
             self._apply_prices()
         stored_invoices = await self._invoice_store.async_load()
         self.invoices = list((stored_invoices or {}).get("rechnungen", []))

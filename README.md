@@ -80,15 +80,24 @@ Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
 * **Verbrauch** – Bezug bzw. Einspeisung in kWh ohne Preise: je Monat eine
   Säule pro Jahr (Jahresvergleich), Verlauf aller Monate, Jahre als Tabelle.
   Monate mit weniger als 80 % der Stundenwerte werden als Datenlücke markiert.
-* **Tarife** – Vertragsverlauf mit Stichtagen, **eigene Preisänderungen**,
+* **Tarife** – Vertragsverlauf mit Stichtagen, **eigene Tarife**, **eigene Preisänderungen**,
   Vergleich aller vkw-Tarife mit dem eigenen Verbrauch (fehlende Börsenmonate
   werden hochgerechnet und gekennzeichnet) und die heutigen Preise je
   Tarifmodell. Eine Preisänderung gilt ab einem Stichtag für einen Tarif mit
   festen Preisen (Arbeitspreis, Nachtstrom, Grundpreis, Rabatt/Bonus mit
   Enddatum); nicht eingetragene Werte werden von den bisherigen Preisen
-  übernommen. Gespeichert in `.storage/gridinsight.<entry>.preise`.
+  übernommen. **Eigene Tarife** (z. B. Angebote anderer Lieferanten) gibt es als
+  Fixpreis, Tag/Nacht (nach dem Nachtstrom-Zählwerk) oder dynamisch
+  (Börsenpreis + Aufschlag bzw. − Abschlag bei der Einspeisung), jeweils mit
+  Grundpreis und Rabatt/Bonus. Sie erscheinen im Tarifvergleich, lassen sich
+  später mit Preisänderungen fortschreiben und direkt als Vertrag ab einem
+  Datum übernehmen (die Integration lädt dann neu). Beides gespeichert in
+  `.storage/gridinsight.<entry>.preise`.
 * **Rechnungen** – eigene Strom- und Einspeiserechnungen erfassen, filterbar
-  nach Bezug/Einspeisung und nach Tarif. Einzutragen
+  nach Bezug/Einspeisung/Zählergebühr und nach Tarif. Rechnungen über das
+  Messentgelt des Einspeisezählers (Art „Zählergebühr“) werden mit dem
+  Messpreis des Netzbetreibers für die Tage mit Einspeisevertrag verglichen
+  (Einstellung „Einspeisezähler“ muss gesetzt sein). Einzutragen
   sind Zeitraum, kWh (optional Tag/Nacht), Betrag brutto und optional die
   Netto-Summen je Gruppe. Jede Rechnung wird zweimal nachgerechnet:
   * **mit Rechnungsmengen:** prüft die hinterlegten Tarife. Das geht auch für
@@ -104,8 +113,9 @@ Seitenleiste mit (im Stil von *Power Tree*, hell/dunkel nach HA-Theme):
 Das Panel spricht über die WebSocket-Befehle `gridinsight/overview`,
 `gridinsight/price_curve`, `gridinsight/months`, `gridinsight/consumption`,
 `gridinsight/compare`, `gridinsight/invoices`, `gridinsight/invoice/save`,
-`gridinsight/invoice/delete`, `gridinsight/prices`, `gridinsight/price/save`
-und `gridinsight/price/delete`. Speichern und Löschen erfordern Admin-Rechte.
+`gridinsight/invoice/delete`, `gridinsight/prices`, `gridinsight/price/save`,
+`gridinsight/price/delete`, `gridinsight/tariff/save` und
+`gridinsight/tariff/delete`. Speichern und Löschen erfordern Admin-Rechte.
 
 ## Installation
 
@@ -119,7 +129,8 @@ und `gridinsight/price/delete`. Speichern und Löschen erfordern Admin-Rechte.
 hinzufügen* ein neues Produkt mit Stichtag eintragen. Vergangene Zeiträume
 werden weiter mit dem alten Vertrag gerechnet.
 
-**Eigene Werte** (PV Öko+, fehlende Flex-Monate, Korrekturen):
+**Eigene Werte** (PV Öko+, fehlende Flex-Monate, Korrekturen, Tarife mit
+Zeitfenstern, Staffeln oder Monatsindex, die das Formular nicht abdeckt):
 `gridinsight_tarife.example.yaml` als `<config>/gridinsight_tarife.yaml` ablegen
 und anpassen.
 

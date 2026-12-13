@@ -86,3 +86,20 @@ def test_feed_in_credit(db):
     res = compare_invoice(db, inv, [], [], SUPPLY, FEED, DT)
     assert res["mengen"]["brutto"] == pytest.approx(389.22)
     assert res["mengen"]["abweichung"] == pytest.approx(0)
+
+
+def test_meter_fee_invoice(db):
+    drehstrom = CustomerSettings(grid_tariff="dt", feed_in_meter="drehstrom")
+    inv = normalize({"art": "messentgelt", "von": "2024-03-01", "bis": "2024-03-31", "brutto": "1,92", "kwh": 5})
+    assert inv["kwh"] is None and inv["gruppen"] == {}
+    res = compare_invoice(db, inv, [], [], SUPPLY, FEED, drehstrom)
+    assert res["mengen"]["netto"] == pytest.approx(1.60 * 12 * 31 / 365, abs=0.01)
+    assert res["mengen"]["brutto"] == pytest.approx(res["mengen"]["netto"] * 1.2, abs=0.01)
+    assert res["zaehler"] is None and res["hinweise"] == []
+    # nur ab Beginn des Einspeisevertrags (25.7.2023)
+    first = compare_invoice(db, normalize({"art": "messentgelt", "von": "2023-07-01", "bis": "2023-07-31", "brutto": 0.47}),
+                            [], [], SUPPLY, FEED, drehstrom)
+    assert first["mengen"]["positionen"][0]["menge"] == 7
+    # ohne eigenen Einspeisezähler in den Einstellungen: Hinweis
+    none = compare_invoice(db, inv, [], [], SUPPLY, FEED, DT)
+    assert none["mengen"]["brutto"] == 0 and "Einspeisezähler" in none["hinweise"][0]

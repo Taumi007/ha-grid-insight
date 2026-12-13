@@ -43,7 +43,7 @@ CACHE_TTL = timedelta(minutes=10)
 def async_register_commands(hass: HomeAssistant) -> None:
     for cmd in (ws_entries, ws_overview, ws_price_curve, ws_months, ws_compare,
                 ws_consumption, ws_invoices, ws_invoice_save, ws_invoice_delete,
-                ws_prices, ws_price_save, ws_price_delete):
+                ws_prices, ws_price_save, ws_price_delete, ws_tariff_save, ws_tariff_delete):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -539,7 +539,8 @@ async def invoices(hass: HomeAssistant, coordinator: GridInsightCoordinator) -> 
             )
             kind = "supply" if inv["art"] == "bezug" else "feed_in"
             contracts = coordinator.supply_contracts if kind == "supply" else coordinator.feed_in_contracts
-            tarife = _tariffs_in(coordinator.db, list(contracts), date.fromisoformat(inv["von"]), date.fromisoformat(inv["bis"]), kind)
+            tarife = [] if inv["art"] == "messentgelt" else _tariffs_in(
+                coordinator.db, list(contracts), date.fromisoformat(inv["von"]), date.fromisoformat(inv["bis"]), kind)
             out.append({**inv, "tarife": tarife, "vergleich": res})
         out.sort(key=lambda i: (i["von"], i["art"]), reverse=True)
         return out
@@ -642,6 +643,7 @@ def prices(coordinator: GridInsightCoordinator) -> dict[str, Any]:
             adj = (current.get("adjustments") or [{}])[0] if current.get("adjustments") else {}
             products.append({
                 "art": kind, "product": key, "name": pdef.get("name", key), "in_use": (kind, key) in in_use,
+                "user": bool(pdef.get("user")),
                 "has_night": bool(pdef.get("day_window")) if kind == "supply" else False,
                 "current": {
                     "from": str(current.get("from", "")),
@@ -657,7 +659,8 @@ def prices(coordinator: GridInsightCoordinator) -> dict[str, Any]:
     products.sort(key=lambda p: (not p["in_use"], p["art"] != "supply", p["name"]))
     names = {(p["art"], p["product"]): p["name"] for p in products}
     items = [{**e, "name": names.get((e["art"], e["product"]), e["product"])} for e in coordinator.prices]
-    return {"preise": sorted(items, key=lambda e: e["from"], reverse=True), "produkte": products}
+    tarife = [{**t, "in_use": coordinator.tariff_in_use(t["id"])} for t in coordinator.tariffs]
+    return {"preise": sorted(items, key=lambda e: e["from"], reverse=True), "produkte": products, "tarife": tarife}
 
 
 @websocket_api.websocket_command({vol.Required("type"): "gridinsight/prices", vol.Optional("entry_id"): str})
@@ -700,5 +703,50 @@ async def ws_price_delete(hass: HomeAssistant, connection, msg) -> None:
         return
     if not await coordinator.async_delete_price(msg["preis_id"]):
         connection.send_error(msg["id"], "not_found", "Preisänderung nicht gefunden")
+        return
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "gridinsight/tariff/save",
+        vol.Optional("entry_id"): str,
+        vol.Required("tarif"): dict,
+        vol.Optional("vertrag_ab"): vol.Any(str, None),
+        vol.Optional("oeko_plus", default=False): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_tariff_save(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    try:
+        tariff = await coordinator.async_save_tariff(msg["tarif"], msg.get("vertrag_ab") or None, msg["oeko_plus"])
+    except PriceError as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    connection.send_result(msg["id"], {"tarif": tariff, "reload": bool(msg.get("vertrag_ab"))})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "gridinsight/tariff/delete", vol.Optional("entry_id"): str, vol.Required("tarif_id"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_tariff_delete(hass: HomeAssistant, connection, msg) -> None:
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    if coordinator is None:
+        _not_found(connection, msg)
+        return
+    try:
+        deleted = await coordinator.async_delete_tariff(msg["tarif_id"])
+    except PriceError as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    if not deleted:
+        connection.send_error(msg["id"], "not_found", "Tarif nicht gefunden")
         return
     connection.send_result(msg["id"], {})

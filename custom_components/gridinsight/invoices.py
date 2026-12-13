@@ -12,6 +12,11 @@ Jede Rechnung wird zweimal nachgerechnet:
 
 So sieht man, ob eine Abweichung vom Zähler kommt (gemessene Menge weicht ab)
 oder vom Tarif (Rechnung mit gleichen Mengen weicht ab).
+
+Rechnungen über das Messentgelt des Einspeisezählers (Art ``messentgelt``,
+z. B. eigene Monatsrechnungen des Lieferanten) haben keine Menge: verglichen
+wird mit dem Messpreis aus den Netztarifen für die Tage, an denen ein
+Einspeisevertrag läuft.
 """
 
 from __future__ import annotations
@@ -21,11 +26,14 @@ from datetime import date, datetime, time, timedelta
 from typing import Any, Iterable
 
 try:
-    from .tariff import TZ, Contract, CustomerSettings, MarketData, TariffDB, calculate_period, to_local
+    from .tariff import (TZ, Contract, CustomerSettings, MarketData, TariffDB, active_contract, calculate_period,
+                         fixed_costs, to_local)
 except ImportError:  # direkt importiert (Tests, Werkzeuge)
-    from tariff import TZ, Contract, CustomerSettings, MarketData, TariffDB, calculate_period, to_local  # type: ignore
+    from tariff import (TZ, Contract, CustomerSettings, MarketData, TariffDB, active_contract,  # type: ignore
+                        calculate_period, fixed_costs, to_local)
 
-KINDS = ("bezug", "einspeisung")
+KINDS = ("bezug", "einspeisung", "messentgelt")
+KIND_NAMES = {"bezug": "Strombezug", "einspeisung": "Einspeisung", "messentgelt": "Zählergebühr Einspeisung"}
 GROUPS = ("energie", "netz", "abgaben", "zuschuss")
 GROUP_NAMES = {"energie": "Energie", "netz": "Netz", "abgaben": "Abgaben", "zuschuss": "Zuschuss"}
 MAX_DAYS = 400
@@ -58,7 +66,7 @@ def normalize(data: dict[str, Any]) -> dict[str, Any]:
     """Eingabe prüfen und in die gespeicherte Form bringen."""
     kind = data.get("art", "bezug")
     if kind not in KINDS:
-        raise InvoiceError("Art muss Bezug oder Einspeisung sein")
+        raise InvoiceError("Art muss Bezug, Einspeisung oder Zählergebühr sein")
     try:
         von = date.fromisoformat(str(data.get("von")))
         bis = date.fromisoformat(str(data.get("bis")))
@@ -91,6 +99,8 @@ def normalize(data: dict[str, Any]) -> dict[str, Any]:
     if kind == "einspeisung":
         out["kwh_tag"] = out["kwh_nacht"] = None
         out["gruppen"] = {}
+    elif kind == "messentgelt":
+        out.update(kwh=None, kwh_tag=None, kwh_nacht=None, gruppen={})
     if out["kwh_tag"] is not None or out["kwh_nacht"] is not None:
         if out["kwh_tag"] is None or out["kwh_nacht"] is None:
             raise InvoiceError("Tag- und Nachtstrom bitte beide angeben")
@@ -203,6 +213,18 @@ def compare_invoice(
     calc_warnings: dict[str, list[str]] = {}     # je Rechenweg; gezeigt wird einer
     result: dict[str, Any] = {"id": inv["id"], "zaehler": None, "mengen": None}
 
+    if inv["art"] == "messentgelt":
+        # reiner Tarifvergleich ohne Menge -> wie "mit Rechnungsmengen"
+        result["mengen"] = meter_fee(db, inv, feed_in_contracts, settings)
+        result["gemessen_kwh"] = None
+        if not feed_in_contracts:
+            warnings.append("Kein Einspeisevertrag hinterlegt")
+        elif settings.feed_in_meter == "none":
+            warnings.append("In den Einstellungen ist kein eigener Einspeisezähler gewählt – berechnet 0 €")
+        result["mengen"]["abweichung"] = round(inv["brutto"] - result["mengen"]["brutto"], 2)
+        result["hinweise"] = warnings
+        return result
+
     if inv["art"] == "einspeisung":
         measured = sum(k for _, k in exports)
         result["gemessen_kwh"] = round(measured, 1)
@@ -245,3 +267,28 @@ def compare_invoice(
             result[key]["abweichung"] = round(inv["brutto"] - result[key]["brutto"], 2)
     result["hinweise"] = warnings
     return result
+
+
+def meter_fee(
+    db: TariffDB, inv: dict[str, Any], feed_in_contracts: Iterable[Contract], settings: CustomerSettings
+) -> dict[str, Any]:
+    """Messentgelt des Einspeisezählers im Rechnungszeitraum (tageweise, wie die Fixkosten)."""
+    feed_in_contracts = list(feed_in_contracts)
+    day, last = date.fromisoformat(inv["von"]), date.fromisoformat(inv["bis"])
+    # (Jahrespreis netto, USt) -> Tage
+    groups: dict[tuple[float, float], int] = {}
+    while day <= last:
+        if active_contract(feed_in_contracts, day) is not None:
+            fc = fixed_costs(db, day, [], settings, True)
+            if fc.feed_in_metering:
+                k = (round(fc.feed_in_metering, 4), fc.vat_rate)
+                groups[k] = groups.get(k, 0) + 1
+        day += timedelta(days=1)
+    lines, net, gross = [], 0.0, 0.0
+    for (year, vat), days in sorted(groups.items()):
+        amount = year * days / settings.days_basis
+        net += amount
+        gross += amount * (1 + vat)
+        lines.append({"gruppe": "Netz", "position": "Messentgelt Einspeisezähler", "menge": days, "einheit": "Tage",
+                      "preis": year, "netto_eur": round(amount, 2)})
+    return {"netto": round(net, 2), "brutto": round(gross, 2), "kwh": None, "positionen": lines}

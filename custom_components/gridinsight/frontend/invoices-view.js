@@ -2,6 +2,8 @@
 import { MDI, dateLabel, eur, h, icon, kwh, num } from "./util.js";
 
 const GROUPS = [["energie", "Energie"], ["netz", "Netz"], ["abgaben", "Abgaben"], ["zuschuss", "Zuschuss"]];
+const KIND_NAME = { bezug: "Strombezug", einspeisung: "Einspeisung", messentgelt: "Zählergebühr" };
+const BADGE = { einspeisung: "Gutschrift", messentgelt: "Einspeisezähler" };
 const EMPTY = { art: "bezug", bezeichnung: "", von: "", bis: "", kwh: "", tagnacht: false, kwh_tag: "", kwh_nacht: "", brutto: "", netto: "", gruppen: {} };
 
 const fmtIn = (v) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
@@ -22,7 +24,7 @@ export class InvoicesView {
     this.error = null;
     this.busy = false;
     this.open = new Set(); // aufgeklappte Rechnungen
-    this.filterArt = "alle"; // alle | bezug | einspeisung
+    this.filterArt = "alle"; // alle | bezug | einspeisung | messentgelt
     this.filterTarif = ""; // "" = alle Tarife
   }
 
@@ -33,6 +35,7 @@ export class InvoicesView {
 
   filterBar(list) {
     const arts = [["alle", "Alle"], ["bezug", "Bezug"], ["einspeisung", "Einspeisung"]];
+    if (list.some((r) => r.art === "messentgelt")) arts.push(["messentgelt", "Zählergebühr"]);
     const pool = list.filter((r) => this.filterArt === "alle" || r.art === this.filterArt);
     const tarife = [...new Set(pool.flatMap((r) => r.tarife ?? []))];
     if (this.filterTarif && !tarife.includes(this.filterTarif)) this.filterTarif = "";
@@ -74,7 +77,7 @@ export class InvoicesView {
     const f = this.form;
     const payload = {
       id: f.id, art: f.art, bezeichnung: f.bezeichnung, von: f.von, bis: f.bis, brutto: f.brutto,
-      kwh: f.kwh || null,
+      kwh: f.art === "messentgelt" ? null : f.kwh || null,
       kwh_tag: f.art === "bezug" && f.tagnacht ? f.kwh_tag : null,
       kwh_nacht: f.art === "bezug" && f.tagnacht ? f.kwh_nacht : null,
       netto: f.art === "bezug" ? f.netto || null : null,
@@ -139,7 +142,8 @@ export class InvoicesView {
     const meterPct = kwhBill ? ((kwhMeter - kwhBill) / kwhBill) * 100 : null;
     return h("div", { class: "grid tiles" },
       this.p.tile({ label: "Rechnungen erfasst", icon: MDI.receipt, value: String(list.length),
-        foot: `${bills.length} Bezug · ${list.length - bills.length} Einspeisung` }),
+        foot: [`${bills.length} Bezug`, `${list.filter((r) => r.art === "einspeisung").length} Einspeisung`,
+          ...(list.some((r) => r.art === "messentgelt") ? [`${list.filter((r) => r.art === "messentgelt").length} Zähler`] : [])].join(" · ") }),
       this.p.tile({ label: "Bezug laut Rechnungen", icon: MDI.bolt, value: withQty.length ? num(sumBill, 0) : "–", unit: "€",
         foot: withQty.length ? `${withQty.length} Rechnungen mit Mengenangabe, brutto` : "keine Rechnung mit Mengenangabe" }),
       this.p.tile({ label: "Abweichung Tarife", icon: MDI.calculator, value: withQty.length ? signed(sumBill - sumCalc) : "–", unit: "€",
@@ -187,8 +191,8 @@ export class InvoicesView {
       body.append(h("tr", { class: `inv-row${isOpen ? " open" : ""}`, onclick: toggle },
         h("td", {}, h("span", { class: "chev" }, isOpen ? "▾" : "▸"), `${dateLabel(r.von)} – ${dateLabel(r.bis)}`),
         h("td", { class: "left" }, h("div", { class: "inv-name" },
-          h("span", {}, r.bezeichnung || (r.art === "bezug" ? "Strombezug" : "Einspeisung")),
-          r.art === "einspeisung" ? h("span", { class: "badge" }, "Gutschrift") : null,
+          h("span", {}, r.bezeichnung || KIND_NAME[r.art]),
+          BADGE[r.art] ? h("span", { class: "badge" }, BADGE[r.art]) : null,
           v.hinweise.length ? h("span", { title: v.hinweise.join("\n") }, icon(MDI.alert, 13)) : null),
           r.tarife?.length ? h("div", { class: "muted small" }, r.tarife.join(" → ")) : null),
         h("td", {}, r.kwh === null ? "–" : num(r.kwh, 0)),
@@ -216,15 +220,15 @@ export class InvoicesView {
     return h("div", { class: `inv-card${isOpen ? " open" : ""}` },
       h("div", { class: "row" },
         h("div", { class: "grow", onclick: () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.p.renderView(); } },
-          h("div", { class: "inv-name" }, h("b", {}, r.bezeichnung || (r.art === "bezug" ? "Strombezug" : "Einspeisung")),
-            r.art === "einspeisung" ? h("span", { class: "badge" }, "Gutschrift") : null,
+          h("div", { class: "inv-name" }, h("b", {}, r.bezeichnung || KIND_NAME[r.art]),
+            BADGE[r.art] ? h("span", { class: "badge" }, BADGE[r.art]) : null,
             v.hinweise.length ? h("span", { title: v.hinweise.join("\n") }, icon(MDI.alert, 13)) : null),
-          h("div", { class: "muted small" }, `${dateLabel(r.von)} – ${dateLabel(r.bis)} · ${r.kwh === null ? "–" : kwh(r.kwh)} · Zähler ${v.gemessen_kwh ? kwh(v.gemessen_kwh) : "–"}`)),
+          h("div", { class: "muted small" }, r.art === "messentgelt" ? `${dateLabel(r.von)} – ${dateLabel(r.bis)}` : `${dateLabel(r.von)} – ${dateLabel(r.bis)} · ${r.kwh === null ? "–" : kwh(r.kwh)} · Zähler ${v.gemessen_kwh ? kwh(v.gemessen_kwh) : "–"}`)),
         h("button", { class: "icon-btn", title: "Bearbeiten", onclick: () => this.startForm(r) }, icon(MDI.pencil, 18)),
         h("button", { class: "icon-btn", title: "Löschen", onclick: () => this.remove(r) }, icon(MDI.delete, 18))),
       h("div", { class: "inv-card-vals", onclick: () => { isOpen ? this.open.delete(r.id) : this.open.add(r.id); this.p.renderView(); } },
         h("div", { class: "kv" }, h("span", { class: "muted small" }, "Betrag"), h("b", {}, eur(r.brutto)), h("span", { class: "muted small" }, isOpen ? "▾ weniger" : "▸ Details")),
-        diff("Rechnungsmengen", v.mengen),
+        diff(r.art === "messentgelt" ? "Messpreis Netz" : "Rechnungsmengen", v.mengen),
         diff("Zähler", v.zaehler)),
       isOpen ? this.detail(r) : null);
   }
@@ -262,7 +266,7 @@ export class InvoicesView {
           h("td", {}, p.einheit === "Tage" ? `${num(p.menge, 0)} Tage` : `${num(p.menge, 0)} kWh`),
           h("td", {}, p.einheit === "Tage" ? `${num(p.preis, 2)} €/Jahr` : `${num(p.preis, 4)} ct`),
           h("td", {}, num(p.netto_eur))))));
-      box.append(h("div", { class: "inv-block" }, h("h3", {}, v.mengen ? "Berechnete Positionen (Rechnungsmengen)" : "Berechnete Positionen (Zähler)"), h("div", { class: "table-wrap" }, pos)));
+      box.append(h("div", { class: "inv-block" }, h("h3", {}, r.art === "messentgelt" ? "Berechnet (Messpreis Netzbetreiber)" : v.mengen ? "Berechnete Positionen (Rechnungsmengen)" : "Berechnete Positionen (Zähler)"), h("div", { class: "table-wrap" }, pos)));
     }
     if (v.hinweise.length) box.append(this.p.notes(v.hinweise));
     return box;
@@ -282,27 +286,28 @@ export class InvoicesView {
     const field = (label, input, hint = null) => h("label", { class: "field" }, h("span", { class: "l" }, label), input, hint ? h("span", { class: "muted small" }, hint) : null);
     const numIn = (key, ph = "") => h("input", { type: "text", inputmode: "decimal", value: f[key] ?? "", placeholder: ph, oninput: set(key) });
     const bezug = f.art === "bezug";
+    const fee = f.art === "messentgelt";
+    const kind = (k, label) => h("button", { type: "button", class: f.art === k ? "on" : "", onclick: () => { f.art = k; this.p.renderView(); } }, label);
     const box = h("div", { class: "panel span-all", id: "gi-inv-form" });
     box.append(h("h2", {}, f.id ? "Rechnung bearbeiten" : "Rechnung erfassen"),
       h("div", { class: "sub" }, "Werte von der Rechnung übernehmen. Dezimalzahlen mit Komma oder Punkt. Die Rechnung bleibt nur in Ihrem Home Assistant gespeichert."));
     const form = h("form", { class: "inv-form", onsubmit: (e) => { e.preventDefault(); this.save(); } });
-    form.append(
-      h("div", { class: "toggle" },
-        h("button", { type: "button", class: bezug ? "on" : "", onclick: () => { f.art = "bezug"; this.p.renderView(); } }, "Strombezug"),
-        h("button", { type: "button", class: bezug ? "" : "on", onclick: () => { f.art = "einspeisung"; this.p.renderView(); } }, "Einspeisung (Gutschrift)")),
+    form.append(...[
+      h("div", { class: "toggle wrap" }, kind("bezug", "Strombezug"), kind("einspeisung", "Gutschrift"), kind("messentgelt", "Zählergebühr")),
+      fee ? h("div", { class: "muted small" }, "Eigene Rechnung für das Messentgelt des Einspeisezählers. Verglichen wird mit dem Messpreis des Netzbetreibers für die Tage mit Einspeisevertrag.") : null,
       h("div", { class: "form-grid" },
-        field("Bezeichnung", h("input", { type: "text", maxlength: 80, value: f.bezeichnung, placeholder: bezug ? "z. B. vkw Jänner" : "z. B. PV-Gutschrift März", oninput: set("bezeichnung") })),
+        field("Bezeichnung", h("input", { type: "text", maxlength: 80, value: f.bezeichnung, placeholder: bezug ? "z. B. vkw Jänner" : fee ? "z. B. Zähler Einspeisung März" : "z. B. PV-Gutschrift März", oninput: set("bezeichnung") })),
         field("Von", h("input", { type: "date", required: true, value: f.von, onchange: set("von") })),
         field("Bis (inklusive)", h("input", { type: "date", required: true, value: f.bis, onchange: set("bis") })),
-        field(bezug ? "Betrag brutto €" : "Gutschrift €", numIn("brutto", "0,00")),
+        field(bezug || fee ? "Betrag brutto €" : "Gutschrift €", numIn("brutto", "0,00")),
       ),
-      h("div", { class: "form-grid" },
+      fee ? null : h("div", { class: "form-grid" },
         field(bezug ? "Verbrauch kWh" : "Einspeisung kWh", numIn("kwh"), bezug && f.tagnacht ? "leer lassen = Tag + Nacht" : null),
         bezug ? h("label", { class: "field check" }, h("input", { type: "checkbox", checked: f.tagnacht, onchange: set("tagnacht", true) }), h("span", {}, "Tag- und Nachtstrom getrennt")) : null,
         bezug && f.tagnacht ? field("Tagstrom kWh", numIn("kwh_tag")) : null,
         bezug && f.tagnacht ? field("Nachtstrom kWh", numIn("kwh_nacht")) : null,
       ),
-    );
+    ].filter(Boolean));
     if (bezug) {
       const details = h("details", { class: "inv-details", open: !!(f.netto || Object.values(f.gruppen).some((x) => x)) },
         h("summary", {}, "Netto-Summen von der Rechnung (optional)"),

@@ -62,6 +62,16 @@
         case "gridinsight/price/delete":
           data.prices.preise = data.prices.preise.filter((x) => x.id !== msg.preis_id);
           return {};
+        case "gridinsight/tariff/save": {
+          const t = { ...msg.tarif, id: msg.tarif.id || "eigen_" + Date.now(), in_use: !!msg.vertrag_ab };
+          if (!t.from) t.from = "2000-01-01";
+          for (const k of ["energy", "energy_night", "markup", "base_fee_year", "rabatt", "rabatt_night"]) t[k] = t[k] === "" || t[k] == null ? null : Number(String(t[k]).replace(",", "."));
+          data.prices.tarife = [...(data.prices.tarife ?? []).filter((x) => x.id !== t.id), t];
+          return { tarif: t, reload: !!msg.vertrag_ab };
+        }
+        case "gridinsight/tariff/delete":
+          data.prices.tarife = (data.prices.tarife ?? []).filter((x) => x.id !== msg.tarif_id);
+          return {};
         case "gridinsight/invoice/delete":
           data.invoices.rechnungen = data.invoices.rechnungen.filter((x) => x.id !== msg.rechnung_id);
           return { geloescht: msg.rechnung_id };
