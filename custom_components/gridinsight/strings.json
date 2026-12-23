@@ -143,6 +143,18 @@
       },
       "erloes_gesamt": {
         "name": "Einspeiseerlös gesamt"
+      },
+      "erloes_prognose_jahr": {
+        "name": "Einspeiseerlös Prognose Jahr"
+      },
+      "bilanz_heute": {
+        "name": "Strombilanz heute"
+      },
+      "bilanz_monat": {
+        "name": "Strombilanz Monat"
+      },
+      "bilanz_jahr": {
+        "name": "Strombilanz Jahr"
       }
     }
   },

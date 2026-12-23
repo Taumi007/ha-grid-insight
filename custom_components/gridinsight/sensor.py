@@ -200,6 +200,53 @@ def _feed_total(d):
     return round(d["export_total"]["gross"], 4)
 
 
+def _forecast_value(d):
+    fc = d.get("feed_in_forecast")
+    if fc is None or fc["methode"] == "zu_wenig_daten":
+        return None
+    return round(d["feed_in_periods"]["year"]["revenue"] + fc["rest_eur"], 2)
+
+
+def _forecast_attrs(d):
+    fc = d.get("feed_in_forecast")
+    if fc is None:
+        return None
+    year = d["feed_in_periods"]["year"]
+    kwh = year["kwh"] + fc["rest_kwh"]
+    total = year["revenue"] + fc["rest_eur"]
+    return {
+        "bisher_eur": round(year["revenue"], 2),
+        "bisher_kwh": round(year["kwh"], 1),
+        "erwartet_rest_eur": round(fc["rest_eur"], 2),
+        "erwartet_rest_kwh": round(fc["rest_kwh"], 1),
+        "einspeisung_jahr_kwh": round(kwh, 1),
+        "durchschnitt_ct_kwh": round(total / kwh * 100, 2) if kwh >= 1 else None,
+        "methode": fc["methode"],
+        "basis": fc["basis"],
+        "preis_geschaetzt": fc["geschaetzt"],
+        "rest_kwh_je_monat": fc["monate"],
+    }
+
+
+# --- Bilanz (Kosten minus Einspeiseerlös) ------------------------------------
+
+def _balance_value(period):
+    return lambda d: round(d["periods"][period]["total_gross"] - d["feed_in_periods"][period]["revenue"], 2)
+
+
+def _balance_attrs(period):
+    def fn(d):
+        cost, feed = d["periods"][period], d["feed_in_periods"][period]
+        return {
+            "kosten_eur": round(cost["total_gross"], 2),
+            "einspeiseerloes_eur": round(feed["revenue"], 2),
+            "bezug_kwh": round(cost["kwh"], 3),
+            "einspeisung_kwh": round(feed["kwh"], 3),
+            "netto_bezug_kwh": round(cost["kwh"] - feed["kwh"], 3),
+        }
+    return fn
+
+
 DESCRIPTIONS: tuple[GridInsightSensorDescription, ...] = (
     GridInsightSensorDescription(
         key="energiepreis",
@@ -301,6 +348,32 @@ DESCRIPTIONS: tuple[GridInsightSensorDescription, ...] = (
         suggested_display_precision=2,
         value_fn=_feed_total,
         feed_in=True,
+    ),
+    GridInsightSensorDescription(
+        key="erloes_prognose_jahr",
+        translation_key="erloes_prognose_jahr",
+        native_unit_of_measurement=EUR,
+        device_class=SensorDeviceClass.MONETARY,
+        suggested_display_precision=2,
+        value_fn=_forecast_value,
+        attrs_fn=_forecast_attrs,
+        feed_in=True,
+    ),
+    # Bilanz: Stromkosten minus Einspeiseerlös
+    *(
+        GridInsightSensorDescription(
+            key=f"bilanz_{_PERIOD_LABEL[p]}",
+            translation_key=f"bilanz_{_PERIOD_LABEL[p]}",
+            native_unit_of_measurement=EUR,
+            device_class=SensorDeviceClass.MONETARY,
+            state_class=SensorStateClass.TOTAL,
+            suggested_display_precision=2,
+            value_fn=_balance_value(p),
+            attrs_fn=_balance_attrs(p),
+            last_reset_fn=(lambda pp: lambda d: d["periods"][pp]["start"])(p),
+            feed_in=True,
+        )
+        for p in ("day", "month", "year")
     ),
 )
 

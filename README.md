@@ -58,8 +58,14 @@ Preisänderung ist eine Version mit Stichtag.
 | Kosten pro Stunde | aktuelle Leistung × Preis inkl. Nebenkosten (Attribut: inkl. Fixkosten) |
 | Verbrauchskosten gesamt | laufende Summe, geeignet für das Energie-Dashboard |
 | Einspeisevergütung / Erlös heute·Monat·Jahr / pro Stunde / gesamt | PV-Einspeisung |
+| Einspeiseerlös Prognose Jahr | bisheriger Erlös + erwartete Einspeisung bis 31.12. (Menge aus dem Vorjahr, sonst Tagesschnitt des Jahres) × Vergütung inkl. Vertragswechsel und Staffel |
+| Strombilanz heute / Monat / Jahr | Stromkosten (inkl. anteiliger Fixkosten) minus Einspeiseerlös |
 
 Die Attribute enthalten jeweils die Zerlegung nach Bestandteilen.
+
+**Energie-Dashboard:** Beim Netz unter „Einspeisung“ als Vergütung
+„Entität mit aktuellem Preis“ → *Einspeisevergütung* wählen; für den Bezug
+entsprechend *Strompreis inkl. Nebenkosten* (Fixkosten sind darin nicht enthalten).
 
 ## Dashboard
 

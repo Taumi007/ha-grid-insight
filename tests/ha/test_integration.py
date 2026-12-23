@@ -1,6 +1,6 @@
 """Integrationstest mit pytest-homeassistant-custom-component."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -86,6 +86,15 @@ async def test_full_flow_and_costs(hass: HomeAssistant, freezer) -> None:
     feed = val("sensor.strom_einspeisevergutung")
     assert feed.attributes["bedingung_erfuellt"] is True
 
+    # Bilanz = Stromkosten minus Einspeiseerlös
+    bal = val("sensor.strom_strombilanz_heute")
+    assert bal.attributes["kosten_eur"] == round(after, 2)
+    assert float(bal.state) == round(after - float(val("sensor.strom_einspeiseerlos_heute").state), 2)
+    assert val("sensor.strom_strombilanz_jahr") is not None
+    # Prognose: ohne Statistik Hochrechnung aus dem laufenden Jahr (oder zu wenig Daten)
+    prog = val("sensor.strom_einspeiseerlos_prognose_jahr")
+    assert prog is not None and prog.attributes["methode"] in ("linear", "zu_wenig_daten")
+
     # Tarifwechsel per Options-Flow
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
@@ -129,6 +138,9 @@ async def test_backfill_from_statistics(hass: HomeAssistant, freezer) -> None:
 
     async def fake_stats(hass_, entities, start, end, period="hour"):
         calls.append(period)
+        if period == "day":   # Prognose: Vorjahr mit 1 kWh/Tag
+            first = datetime(2025, 1, 1, tzinfo=tz)
+            return {"export": [(first + timedelta(days=i), 1.0) for i in range(365)]}, []
         if period == "hour":
             rows = {
                 "import": [(datetime(2026, 12, 1, 20, tzinfo=tz), 10.0), (datetime(2026, 12, 13, 12, tzinfo=tz), 5.0)],
@@ -140,7 +152,10 @@ async def test_backfill_from_statistics(hass: HomeAssistant, freezer) -> None:
     with patch("custom_components.gridinsight.coordinator.async_read_statistics", fake_stats):
         entry = await _create(hass)
         await hass.async_block_till_done()
-        assert calls == ["hour", "5minute"]
+        assert [c for c in calls if c != "day"] == ["hour", "5minute"]
+        prog = hass.states.get("sensor.strom_einspeiseerlos_prognose_jahr")
+        assert prog.attributes["methode"] == "vorjahr"
+        assert prog.attributes["erwartet_rest_kwh"] == 18.0       # 14.–31.12.2025
         month = hass.states.get("sensor.strom_stromkosten_monat").attributes
         assert month["bezug_kwh"] == 15.5
         assert hass.states.get("sensor.strom_stromkosten_heute").attributes["bezug_kwh"] == 5.5

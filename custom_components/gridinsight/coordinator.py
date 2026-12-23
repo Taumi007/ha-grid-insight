@@ -34,6 +34,7 @@ from .const import (
     DEFAULT_GRID,
     DOMAIN,
 )
+from .forecast import remaining_kwh, revenue_forecast
 from .invoices import normalize as normalize_invoice
 from .prices import apply as apply_prices
 from .prices import PriceError
@@ -204,6 +205,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._fetched: dict[str, datetime] = {}
         self._unsubs: list = []
         self.power_kw: float | None = None
+        self.forecast: dict[str, Any] | None = None   # Rest-des-Jahres-Erwartung (Einspeisung)
 
     # ------------------------------------------------------------------
     # Lebenszyklus
@@ -641,6 +643,54 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("PV-Flex-Tarife konnten nicht geladen werden: %s", err)
 
+    async def _refresh_forecast(self) -> None:
+        """Erwartete Einspeisung bis Jahresende (aus dem Vorjahr), alle 6 Stunden."""
+        export = self.opts.get(CONF_EXPORT_SENSOR)
+        if not self.has_feed_in or not export:
+            return
+        local = dt_util.now().astimezone(TZ)
+        today = local.date()
+        if (self.forecast or {}).get("tag") == today.isoformat() and not self._due("forecast", timedelta(hours=6)):
+            return
+        self._fetched["forecast"] = dt_util.utcnow()
+        try:
+            stats, _ = await async_read_statistics(
+                self.hass, {"export": export},
+                datetime(today.year - 1, 1, 1, tzinfo=TZ), datetime.combine(today, time.min, TZ), "day",
+            )
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Statistik für die Prognose nicht lesbar: %s", err)
+            stats = {"export": []}
+        daily = [(when.date(), kwh) for when, kwh in stats["export"]]
+        year_kwh = self.export_year_kwh(local)
+        months, method, basis = remaining_kwh(today, daily, year_kwh)
+        current = None
+        try:
+            current = feed_in_price(
+                self.db, dt_util.now(), self.feed_in_contracts, self.supply_contracts, self.market, year_kwh
+            )
+        except PriceUnavailable:
+            pass
+
+        def price_for(day: date, kwh_before: float) -> tuple[float, bool]:
+            when = datetime.combine(day, time(12), TZ)
+            try:
+                fp = feed_in_price(self.db, when, self.feed_in_contracts, self.supply_contracts, self.market, kwh_before)
+                return fp.price, fp.estimated
+            except PriceUnavailable:
+                return (current.price if current else 0.0), True
+
+        result = revenue_forecast(today, months, year_kwh, price_for)
+        self.forecast = {
+            "tag": today.isoformat(),
+            "methode": method,
+            "basis": basis,
+            "rest_kwh": result["kwh"],
+            "rest_eur": result["eur"],
+            "geschaetzt": bool(result["geschaetzt"]),
+            "monate": {m: round(v, 1) for m, v in sorted(months.items())},
+        }
+
     def _spot_from_entity(self, entity_id: str) -> float | None:
         state = self.hass.states.get(entity_id)
         if state is None:
@@ -658,6 +708,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         await self._refresh_market()
+        await self._refresh_forecast()
         self._schedule_save()
         return self._snapshot()
 
@@ -717,6 +768,7 @@ class GridInsightCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 for period in PERIODS
             }
             data["export_total"] = self._state["acc"]["export"].get("total", _empty_acc("all"))
+            data["feed_in_forecast"] = self.forecast
         data["power_kw"] = self.power_kw
         data["contract"] = active_contract(self.supply_contracts, local.date())
         data["feed_in_contract"] = active_contract(self.feed_in_contracts, local.date())
