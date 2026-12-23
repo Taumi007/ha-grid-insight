@@ -378,3 +378,49 @@ def test_pv_standard_bonus_history(db):
     assert feed_in_price(db, t(2023, 8, 1, 12), feed, MBS).price == 22.00
     assert feed_in_price(db, t(2024, 8, 1, 12), feed, MBS).price == 13.00
     assert feed_in_price(db, t(2025, 8, 1, 12), feed, MBS).price == 8.00
+
+
+# ---------------------------------------------------------------------------
+# mbs Privat 24, Jahresrechnungen 2015–2020 (nur Mengen und Beträge)
+# ---------------------------------------------------------------------------
+
+P24 = [Contract(date(2015, 3, 13), "mbs_privat24"), Contract(date(2021, 3, 20), "mbs_tagnacht")]
+
+
+def _spread(parts):
+    """Teilmengen (Ablesung je Preisabschnitt) gleichmäßig auf die Tage."""
+    out = []
+    for a, b, ht, nt in parts:
+        a, b = date.fromisoformat(a), date.fromisoformat(b)
+        n = (b - a).days + 1
+        for i in range(n):
+            d = date.fromordinal(a.toordinal() + i)
+            out.append((t(d.year, d.month, d.day, 10), ht / n))
+            out.append((t(d.year, d.month, d.day, 2), nt / n))
+    return out
+
+
+@pytest.mark.parametrize(
+    "start,end,parts,energie,netz,abgaben,brutto,tol",
+    [
+        ("2015-03-13", "2016-03-16", [("2015-03-13", "2015-09-30", 2447, 1249), ("2015-10-01", "2015-12-31", 1309, 668),
+                                      ("2016-01-01", "2016-03-15", 1100, 568)], 409.46, 323.08, 255.72, 1185.91, 0.42),
+        ("2016-03-16", "2017-03-14", [("2016-03-16", "2016-12-31", 3499, 1753), ("2017-01-01", "2017-03-13", 1059, 531)],
+         372.95, 309.23, 252.00, 1121.02, 0.015),
+        ("2017-03-14", "2018-03-21", [("2017-03-14", "2017-12-31", 3082, 1537), ("2018-01-01", "2018-03-20", 1010, 504)],
+         336.34, 263.73, 205.82, 967.07, 0.015),
+        ("2018-03-21", "2019-03-16", [("2018-03-21", "2018-12-31", 2690, 1408), ("2019-01-01", "2019-03-15", 852, 446)],
+         306.01, 223.83, 172.42, 842.71, 0.015),
+        ("2019-03-16", "2020-04-18", [("2019-03-16", "2019-12-31", 2744, 1436), ("2020-01-01", "2020-04-17", 1194, 625)],
+         375.65, 232.66, 180.61, 946.70, 0.41),
+    ],
+)
+def test_mbs_privat24_bills(db, start, end, parts, energie, netz, abgaben, brutto, tol):
+    """Abweichung nur in Schaltjahren: mbs verrechnete die Tagespreise dort für
+    einen Tag weniger (365 statt 366 Tage)."""
+    s, e = date.fromisoformat(start), date.fromisoformat(end)
+    inv = calculate_period(db, t(s.year, s.month, s.day), t(e.year, e.month, e.day), _spread(parts), P24, DT)
+    assert inv.groups["Energie"] == pytest.approx(energie, abs=0.06 if tol > 0.1 else 0.005)
+    assert inv.groups["Netz"] == pytest.approx(netz, abs=tol)
+    assert inv.groups["Abgaben"] == pytest.approx(abgaben, abs=tol)
+    assert inv.gross == pytest.approx(brutto, abs=tol)

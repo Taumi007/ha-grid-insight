@@ -13,6 +13,7 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 | **Strom Dynamisch** | EPEX Spot Day-Ahead AT (¼-h) + 1,24 ct | 37,20 €/a |
 | **Strom TagNacht** (Bestand) | Tag 17,90 / Nacht 15,75 ct − Sonderrabatt 7,30 ct (bis 31.3.2026), danach 8,00 / 5,85 ct bis 31.3.2027 (= 9,90 ct). Tagstrom So–Fr 6–22 Uhr, Sa 6–13 Uhr | 21,00 €/a |
 | **Strom Einfach / Wärme** (Bestand, ab 1.4.2026) | 17,20 / 16,25 ct − Sonderrabatt 7,30 / 6,35 ct bis 31.3.2027 | 21,00 / 10,50 €/a |
+| **mbs Privat 24** (Montafonerbahn, 2015–2020) | Tag 5,80–6,45 / Nacht 4,22–4,95 ct aus Jahresrechnungen; eine gemeinsame USt-Zeile | 8,88–18,00 €/a |
 | **mbs Strom TagNacht** (Montafonerbahn, 2021–10/2025) | Preisverlauf aus Rechnungen, z. B. 2024: Tag 17,90 / Nacht 15,75 ct − Sonderrabatt 5,00–6,50 ct; eine gemeinsame USt-Zeile | 18,00–21,00 €/a |
 | **Öko+** (Option) | +0,70 ct netto (0,84 ct brutto) | – |
 | **PV-Einspeisetarif Flex** | Referenzmarktwert PV (E-Control) − 0,62 ct | – |
@@ -25,8 +26,8 @@ und Abgaben – sowie die PV-Einspeisevergütung.
 Sommerfenster mit Smart Meter) · Netzverlust 0,393 ct · Erneuerbaren-Förderbeitrag
 0,583 + 0,037 ct · Elektrizitätsabgabe 0,1 ct (2026) · Grundpreis 54 €/a · EFB-LP
 3,796 €/a · Förderpauschale 19,02 €/a · Messentgelt 1,60 €/Monat (Drehstrom).
-2021–2025 sind ebenfalls hinterlegt (2021–2024 nur Doppeltarif, aus
-Rechnungen). Mit Doppeltarif kostet der Zähler 2,60 €/Monat (Drehstrom).
+2015–2025 sind ebenfalls hinterlegt (2015–2024 nur Doppeltarif, aus
+Rechnungen; bis 2020 mit Ökostrompauschale und KWK-Pauschale als Förderpauschale). Mit Doppeltarif kostet der Zähler 2,60 €/Monat (Drehstrom).
 Alles zuzüglich 20 % USt.
 
 **Stromkostenzuschüsse** (umsatzsteuerfrei, nach der USt abgezogen):
@@ -190,6 +191,8 @@ Als Tests nachgerechnet (`tests/test_tariff.py`), jeweils auf den Cent:
 * mbs April–August 2024, mit beiden Zuschüssen in zwei Preisabschnitten.
 * mbs Dezember 2024, brutto 220,55 €.
 * mbs März 2025.
+* mbs Privat 24, Jahresrechnungen 2016/17 bis 2018/19 auf den Cent; 2015/16 und
+  2019/20 bis 0,41 €, weil mbs in Schaltjahren die Tagespreise für 365 Tage verrechnete.
 
 vkw teilt bei der Energie Tag und Nacht etwas anders auf als der
 Netzbetreiber. Rechnet man nur mit den Netz-Zählwerken, liegt die Energie

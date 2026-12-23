@@ -16,7 +16,7 @@
 #   vkw.at/einspeisetarif-dynamisch, vkw.at/produkte/strom/oekoplus,
 #   Vorarlberg Netz Preisblatt NNE 2025 + 2026, Messpreise 2025 + 2026,
 #   Elektrizitätsabgabe 2026 (BGBl., 0,1 ct/kWh für Haushalte, befristet 2026)
-#   Preise 2021–2025 (mbs TagNacht, Netz Doppeltarif, PV Standard,
+#   Preise 2015–2025 (mbs Privat 24, mbs TagNacht, Netz Doppeltarif, PV Standard,
 #   Stromkostenzuschüsse) aus realen Rechnungen mbs/vkw nachgetragen.
 # ---------------------------------------------------------------------------
 
@@ -158,6 +158,42 @@ supply_products:
   # Aus realen Rechnungen "Strom Privat24 TagNacht" / "Strom TagNacht"
   # 2021–2025.  mbs weist eine gemeinsame USt-Zeile für Energie, Netz und
   # Abgaben aus.  Rabatte gelten für Tag- und Nachtstrom gleich.
+  mbs_privat24:
+    # Aus den mbs-Jahresrechnungen 2015–2020.  Preise enthalten den
+    # Ökostrom-Finanzierungsbeitrag (bis 2015 0,016 ct, ab 2016 0,008 ct).
+    # Corona-Sonderrabatt 05–07/2020 und die Preise ab 01.05.2020 sind nicht
+    # belegt (keine Rechnung 18.04.2020–19.03.2021).
+    name: "mbs Privat 24 (Montafonerbahn)"
+    type: fixed
+    day_window: tagstrom_ht
+    vat_combined: true
+    compare: false
+    versions:
+      - from: 2015-01-01
+        base_fee_year: 8.88
+        energy: 6.175
+        energy_night: 4.475
+      - from: 2015-10-01
+        base_fee_year: 12.00
+        energy: 5.810
+        energy_night: 4.230
+      - from: 2016-01-01
+        base_fee_year: 12.00
+        energy: 5.802
+        energy_night: 4.222
+      - from: 2017-01-01
+        base_fee_year: 12.00
+        energy: 5.810
+        energy_night: 4.230
+      - from: 2018-01-01
+        base_fee_year: 12.00
+        energy: 5.812
+        energy_night: 4.232
+      - from: 2019-01-01
+        base_fee_year: 18.00
+        energy: 6.450
+        energy_night: 4.950
+
   mbs_tagnacht:
     name: "mbs Strom TagNacht (Montafonerbahn)"
     type: fixed
@@ -325,10 +361,94 @@ grids:
 
   vorarlberg_ne7:
     name: "Vorarlberg Netz – Netzebene 7 (nicht gemessene Leistung)"
-    # 2021–2024 aus realen mbs-Rechnungen (nur Doppeltarif belegt – der
+    # 2015–2024 aus realen mbs-Rechnungen (nur Doppeltarif belegt – der
     # Eintarif-Arbeitspreis dieser Jahre ist nicht hinterlegt).
     # Doppeltarif: Messpreis des Zählers mit Tarifumschaltung (metering_month).
     versions:
+
+      - from: 2015-01-01                 # 2015–2020 aus mbs-Rechnungen; efp = Ökostrompauschale + KWK-Pauschale 1,25
+        base_fee_year: 19.20
+        double_tariff:
+          day: 4.26
+          night: 1.88
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.211
+        efb_base_year: 4.946            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 1.365
+        efp_year: 34.25
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2016-01-01
+        base_fee_year: 24.60
+        double_tariff:
+          day: 4.40
+          night: 1.94
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.224
+        efb_base_year: 8.062            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 1.681
+        efp_year: 34.25
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2017-01-01
+        base_fee_year: 30.00
+        double_tariff:
+          day: 3.76
+          night: 2.00
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.157
+        efb_base_year: 6.738            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 1.212
+        efp_year: 34.25
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2018-01-01
+        base_fee_year: 30.00
+        double_tariff:
+          day: 3.54
+          night: 1.88
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.149
+        efb_base_year: 7.73            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 1.114
+        efp_year: 29.63
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2019-01-01
+        base_fee_year: 30.00
+        double_tariff:
+          day: 3.01
+          night: 1.60
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.221
+        efb_base_year: 4.902            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 0.736
+        efp_year: 29.63
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
+
+      - from: 2020-01-01
+        base_fee_year: 36.00
+        double_tariff:
+          day: 2.91
+          night: 1.55
+          window: tagstrom_ht
+          metering_month: {wechselstrom: 1.60, drehstrom: 2.60}
+        loss: 0.271
+        efb_base_year: 7.716            # Ökostromförderbeitrag (€/ZP/Jahr)
+        efb_energy: 1.175
+        efp_year: 29.63
+        electricity_tax: 1.5
+        metering_month: {wechselstrom: 0.60, drehstrom: 1.60}
 
       - from: 2021-01-01
         base_fee_year: 36.00
